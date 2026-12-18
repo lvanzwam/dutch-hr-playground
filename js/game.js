@@ -431,7 +431,7 @@ const laws={
 }
 const topics={'01':['terms'],'02':['terms','tax'],'03A':['work','age'],'04':['terms','leave'],'03B':['pay'],'05':['pay','age'],'03C':['work'],'06':['age','pay'],'07':['tax'],'08':['tax'],'09':['terms','leave','pay','work','tax'],'10':['terms','pay','work','tax'],'12':['pay']}
 const references={
- pay:[['2027 official schedule',gazette],['IND · NL','https://ind.nl/nl/nieuws/leges-en-normbedragen-2027-bekend'],['IND · EN','https://ind.nl/en/news/fees-and-required-amounts-for-2027-known']],
+ pay:[['2027 official schedule',gazette],['IND · NL','https://ind.nl/nl/nieuws/leges-en-normbedragen-2027-bekend'],['IND · Business newsletter (17 Dec 2026)','https://ind.nl/en/business-newsletter']],
  age:[['IND · p. 3','https://ind.nl/en/forms/3072.pdf#page=3'],['2027 schedule',gazette]],
  work:[['IND · permission','https://ind.nl/en/residence-permits/work/highly-skilled-migrant']],
  terms:[['Rijksoverheid','https://www.rijksoverheid.nl/themas/werk/ontslag/vraag-en-antwoord/arbeidsovereenkomst-en-cao/hoelang-duurt-een-proeftijd']],
@@ -448,8 +448,8 @@ function moduleOf(id){return modules.findIndex(m=>m.scenes.includes(id))}
 function moduleAccuracy(f,i){
  const first=new Map()
  for(const e of f.log.filter(e=>moduleOf(e.scene)===i)){const k=e.id.match(/^T\d+/)?.[0];if(k&&!first.has(k))first.set(k,e)}
- const assessed=[...first.values()].filter(e=>['Correct','Incorrect','Risk'].includes(e.result))
- const n=assessed.filter(e=>e.result==='Correct').length
+ const assessed=[...first.values()].filter(e=>['Correct','Approved after review','Incorrect','Risk'].includes(e.result))
+ const n=assessed.filter(e=>['Correct','Approved after review'].includes(e.result)).length
  return assessed.length?n+' / '+assessed.length+' first attempts correct ('+Math.round(n/assessed.length*100)+'%)':'Not assessed yet'
 }
 function moduleReady(f,i){return [Boolean(f.contract&&f.approver&&f.leave>=20),Boolean(f.calculated&&f.salaryApproved&&f.market&&f.relocationDecision),Boolean(f.route&&f.conditional&&f.plan&&f.tax&&!f.misled)][i]}
@@ -460,7 +460,7 @@ function moduleOutcome(f,i){
 }
 function moduleLesson(f,i){
  if(i===0)return 'A six-month contract cannot include probation. The permitted probation period depends on contract duration. At 40 hours a week, statutory annual leave is 160 hours per full year, accrued proportionally.'
- if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. Market-rate pay and internal approval are separate requirements.'
+ if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. If Alex first applies on or after 22 January 2027, reassess against €6,168. Market-rate pay and internal approval are separate requirements.'
  return 'A German residence card does not itself authorise this Dutch job. The offer may be conditional, but actual permission must be verified before work begins.'
 }
 const status={
@@ -468,7 +468,7 @@ const status={
  Risk:['T06-C','T09-B','T14-C'],
  Pending:['T08-B','T09-C','T12-B','T14-A','T14-B','T11-B','T11-C','T11-D','T11-E','M-pay','M-date','M-terms']
 }
-function classify(id){return routes[id]?.classification||Object.keys(status).find(k=>status[k].includes(id))||'Correct'}
+function classify(id){return routes[id]?.classification||Object.keys(status).find(k=>status[k].includes(id))||'Pending'}
 const files=['CV & profile','Original offer','Employment terms','Finance approval','German permit','Pay calculation','Email thread','Revised offer']
 Object.assign(CHAPTER,{terms:TERMS,pay:PAY,laws,files,warning,status})
 function audit(f){
@@ -1049,7 +1049,7 @@ class Office extends Phaser.Scene{
     }
     if(messages.length)return view(0)
    }
-   const text=[profile,original,(f.contract?'Approved by '+f.approver+' · '+termsText(f.contract):'Proposed · '+termsText())+'\n\n40 hours over five days. Contract review for this case: no change to leave or probation.'+(f.conditional?'\nStart conditional on Dutch work permission.':''),'Sophie · €4,400 gross monthly base plus 8% holiday allowance separately. €2,000 relocation.\n\n'+(f.salaryApproved?'Revised · '+split(PAY[f.pay]):'No revised salary approved.'),permit,calc+(f.salaryApproved?'\n\nRevised · '+split(PAY[f.pay]):''),'No email has been sent yet.',audit(f).clear?summary(f):'Not ready for issue.\n\n'+this.checks()][i]
+   const text=[profile,original,(f.contract?'Approved by '+f.approver+' · '+termsText(f.contract):'Proposed · '+termsText())+'\n\n40 hours over five days. Annual leave accrues proportionally; probation depends on the agreed contract.'+(f.conditional?'\nStart conditional on Dutch work permission.':''),'Sophie · €4,400 gross monthly base plus 8% holiday allowance separately. €2,000 relocation.\n\n'+(f.salaryApproved?'Revised · '+split(PAY[f.pay]):'No revised salary approved.'),permit,calc+(f.salaryApproved?'\n\nRevised · '+split(PAY[f.pay]):''),'No email has been sent yet.',audit(f).clear?summary(f):'Not ready for issue.\n\n'+this.checks()][i]
    this.panel(files[i],text,[['Back to files',menu],['Return',back]],[['Legal Advisor',()=>this.advisor(()=>open(i),[['age','work'],['terms','leave','pay'],['terms','leave'],['pay'],['work'],['pay','age']][i])]])
   }
   this.panel('HR Desk · Alex Sharma','Case file · 4 January 2027',files.map((n,i)=>[n,()=>open(i)]),[['Return',back]])
@@ -1072,11 +1072,11 @@ class Office extends Phaser.Scene{
      const result=classify(id);const resolved= result==='Pending'&&['T06-A','T06-B','T10-B'].includes(id)?'Approved after review':result
      if(to)f.mail.push({to,subject,body:email,response:reply,id})
      const key=id.match(/^T\d+/)?.[0],tries=f.log.filter(x=>x.id.match(/^T\d+/)?.[0]===key).length
-     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(tries?5:10):result==='Incorrect'?-5:result==='Risk'?2:3
-     const item={id,scene:this.id,label,result,reply,law,coins:delta};this.coin(delta)
+     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(tries?5:10):result==='Incorrect'?-5:result==='Risk'?-5:0
+     const item={id,scene:this.id,label,result:resolved,classification:result,reply,law,coins:delta};this.coin(delta)
      for(const old of f.log){
       if(old.closed)continue
-      if(({'T04-D':['T04-A','T04-B','T04-C'],'T05-B':['T05-A'],'T07-B':['T07-A'],'T09-B':['T09-A','T09-C'],'T06-C':['T06-A','T06-B'],'T08-B':['T08-A','T08-C'],'T12-B':['T10-A','T10-B'],'T14-C':['T14-A','T14-B']}[old.id]||[]).includes(id)){
+      if(({'T04-E':['T04-A','T04-B','T04-C'],'T04-F':['T04-A','T04-B','T04-C'],'T04-D':['T04-A','T04-B','T04-C'],'T05-B':['T05-A'],'T07-B':['T07-A'],'T09-B':['T09-A','T09-C'],'T06-C':['T06-A','T06-B'],'T08-B':['T08-A','T08-C'],'T12-B':['T10-A','T10-B'],'T14-C':['T14-A','T14-B']}[old.id]||[]).includes(id)){
        old.closed=id;f.fixes.push(old.label+' → '+label)
       }
      }
@@ -1121,15 +1121,15 @@ class Office extends Phaser.Scene{
  berlinResolution(){
   const f=this.f;
   const respond=(title,body,classification,delta,label)=>{
-   f.log.push({id:'BERLIN-'+classification,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law:'Remote work is not an option while an employee is relocating. The Dutch work permit and the tax ruling (30%, 27% from 2027) must be arranged first.',coins:delta});this.coin(delta)
+   f.log.push({id:'BERLIN-'+classification,scene:this.id,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law:'The company may decline a Berlin remote start. Before permitting work from Germany, verify German work eligibility, employment, payroll, tax and social-security obligations. Dutch authorisation is required before work in the Netherlands; expat tax relief is a separate matter and not a work-start requirement.',coins:delta});this.coin(delta)
    f.berlinQuest='done';this.task();
-   this.panel(title,body,[['Continue with work authorisation',()=>{this.close();this.go(0)}]],[]);this.badge(delta)
+   this.panel(title,body,[['Return to the assigned task',()=>{this.close();this.go(this.target)}]],[]);this.badge(delta)
    $('section').classList.add(classification==='Correct'?'feedback-good':classification==='Incorrect'?'feedback-bad':'feedback-risk')
   };
   this.panel('Daniel · Remote start while relocating','Did you find Alex’s letter? He is relocating from Germany to the Netherlands, and I already mentioned next Monday to him. What should we do?',[
-   ['Decline remote work: he relocates, so the Dutch work permit and the 30% ruling come first',()=>respond('Good decision','Daniel: Agreed. Remote work is not an option while Alex is relocating. We apply for the Dutch work permit and the 30% ruling first, and he starts in Amsterdam once both are in order. I will tell him today.','Correct',10,'Decline remote work: permit and 30% ruling first')],
-   ['Check German employment, payroll and social security requirements first',()=>respond('Risk identified','Daniel: That would take weeks and still miss the point. Alex is moving to the Netherlands, so remote work is not the route. The Dutch work permit and the tax ruling must be arranged first.','Risk',2,'Check German employment and social security first')],
-   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I will confirm it then. Wait: Legal and Payroll say no. A relocating employee cannot start remotely before the Dutch permit and the tax ruling are done. I must retract the promise to Alex. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
+   ['Decline the Berlin start; keep Amsterdam start conditional',()=>respond('Good decision','Daniel: Agreed. For this hire, we will not support a remote start in Berlin. We will verify Dutch work authorisation before Alex works in Amsterdam. Payroll can assess expat tax relief separately.','Correct',10,'Decline Berlin start; verify Dutch work authorisation')],
+   ['Check German work permission, employment, payroll, tax and social security first',()=>respond('Follow-up required','Daniel: Good point. We do not have enough information to approve a German remote start. Hold the start while Legal and Payroll assess it. For this chapter, we proceed with the conditional Amsterdam offer only.','Pending',0,'Assess German remote-work requirements before approval')],
+   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: Legal and Payroll stopped the proposed start because German work permission and cross-border employer obligations have not been verified. I must retract that promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
   ]);
  }
  manager(){
@@ -1238,7 +1238,7 @@ class Office extends Phaser.Scene{
     ]);break
    }
    case 'CH01-06':{
-    say('Application plan','Alex is 29 on 4 January 2027 and turns 30 on 22 January. The Dutch application is planned for Chapter Two. Verify the applicable age-based salary criterion when filing; no work may start until authorisation is confirmed.',[
+    say('Application plan','Alex is 29 on 4 January 2027 and turns 30 on 22 January. The Dutch application is planned for Chapter Two. Plan filing before 22 January. If filing takes place on or after his birthday, the standard 30+ criterion is €6,168; reopen salary approval. No work in the Netherlands may start until authorisation is confirmed.',[
      d('T08-A','Plan first HSM application and conditional start',{body:'Record a filing plan, check the 22 January birthday deadline and keep the start conditional.',reply:'The plan is recorded. The age-based salary criterion must be rechecked at filing; actual filing and authorisation remain pending.',law:'IND: signing an offer does not establish work authorisation.',patch:{plan:'T08-A',conditional:true},button:'Discuss tax expectations'}),
      d('T08-B','Confirm an immediate unconditional start',{body:'Tell the manager Alex can start immediately.',reply:'Daniel must hold the start. Dutch authorisation is not confirmed.',law:'Wav art. 2: verify authorisation before productive work starts.',patch:{plan:null,conditional:false,route:false},button:'Correct start plan'})
     ]);break
@@ -1254,9 +1254,12 @@ class Office extends Phaser.Scene{
    }
    case 'CH01-08':{
     // Relocation support is already approved: informational hand-off, not a decision.
+    if(f.concerns){
+     return this.panel('Sophie · Housing request','Alex asked to prioritise temporary housing. Finance approves using the existing €2,000 budget for housing first, without increasing the amount.',[['Record housing approval',()=>{Object.assign(f,{relocation:2000,relocationDecision:'housing',concerns:false,reviewed:false,offerSent:false});this.id='CH01-09';this.task();this.page()}]],this.links(again))
+    }
     this.panel('Sophie · Finance confirmation',
      'Finance has confirmed the existing €2,000 relocation allowance for Alex. No additional budget decision is required in this chapter. HR will record the approved amount and coordinate practical arrangements separately.',
-     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:'moving',concerns:false});this.id='CH01-03C';this.page()}]],
+     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:'moving',concerns:false});this.id='CH01-03C';this.task();this.leave()}]],
      this.links(()=>this.page()));
     break
    }
@@ -1312,7 +1315,7 @@ class Office extends Phaser.Scene{
   const f=this.f,a=audit(f),back=()=>this.review()
   const log=n=>{
    const item=f.log[n]
-   this.panel('Decision '+(n+1)+' / '+f.log.length,item.label+' · '+item.result+'\n\n'+item.reply+(item.law?'\n\n'+item.law:'')+(item.closed?'\n\nFollow-up · '+routes[item.closed].label:''),
+   this.panel('Decision '+(n+1)+' / '+f.log.length,item.label+' · '+item.result+'\n\n'+item.reply+(item.law?'\n\n'+item.law:'')+(item.closed?'\n\nFollow-up · '+(routes[item.closed]?.label||item.closed):''),
     [...(n?[['Previous',()=>log(n-1)]]:[]),...(n+1<f.log.length?[['Next',()=>log(n+1)]]:[])],[['Case Review',back]])
   }
   const score=arr=>Math.round(arr.filter(Boolean).length/arr.length*100)
@@ -1382,7 +1385,9 @@ class Office extends Phaser.Scene{
    results.append(row);
   }
   if(f.offerSent){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Candidate communication';const info=document.createElement('p');info.textContent='Offer sent to Alex';row.append(title,info);results.append(row)}
-  dashboard.append(results);
+  const berlin=f.log.find(e=>e.id.startsWith('BERLIN-'));
+   if(berlin){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Berlin remote-work request';const detail=document.createElement('p');detail.textContent=berlin.label+' · '+berlin.result;row.append(title,detail);results.append(row)}
+   dashboard.append(results);
   if(f.signed){
    const guide=document.createElement('details');guide.className='progress-learning law-guide';
    const guideTitle=document.createElement('summary');guideTitle.textContent='Dutch law explained · 6 topics (tap to expand)';

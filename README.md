@@ -16,6 +16,12 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+## Verification
+
+Run `node tests/check.mjs` (Node.js 18+) to check JavaScript syntax, core decision rules and local asset presence. Full browser and mobile playthroughs are still required. See [REVIEW.md](REVIEW.md) for audit findings and official sources.
+
+Chapter 01 is playable. Later chapters are planned; progress is currently held in memory.
+
 ## Disclaimer
 
 This is an educational game with a fictional case and fictional people. It is not legal, tax or immigration advice. Rules, thresholds and tax schemes change; always check the current official sources (for example the IND, the Belastingdienst and wetten.overheid.nl) before acting on a real case.
