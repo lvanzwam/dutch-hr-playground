@@ -904,11 +904,12 @@ class Office extends Phaser.Scene{
    paper.append(stamp,head,mk('letter-ref',L[0]),mk('letter-hello',L[1]),mk('letter-body',L[2]),mk('letter-body',L[3]))
    const sign=mk('letter-sign','');sign.append(mk('letter-regards','Kind regards,'),mk('letter-hand','Alex Sharma'))
    paper.append(sign);body.append(paper)
-  }else if(typeof line==='string'&&/^(Review your message to|Email preview)/.test(name)){
+  }else if(typeof line==='string'&&/^(Review your message to|Email preview|Inbox · Email from)/.test(name)){
    body.replaceChildren();const m=line.match(/^Subject · (.*)\n+/),paper=document.createElement('div');paper.className='mail-paper'
    const meta=document.createElement('div');meta.className='mail-meta'
    const row=(k,v)=>{const r=document.createElement('div'),a=document.createElement('span'),c=document.createElement('strong');a.textContent=k;c.textContent=v;r.append(a,c);meta.append(r)}
-   row('To',name.replace(/^.*?\bto\s+/i,'').replace(/^To\s+/i,''))
+   if(name.startsWith('Inbox · Email from')){row('From',name.replace(/^Inbox · Email from\s+/,''));row('To','HR Operations')}
+   else row('To',name.replace(/^.*?\bto\s+/i,'').replace(/^To\s+/i,''))
    if(m)row('Subject',m[1])
    const text=document.createElement('div');text.className='mail-text';text.textContent=m?line.slice(m[0].length):line
    paper.append(meta,text);body.append(paper)
@@ -1099,7 +1100,7 @@ class Office extends Phaser.Scene{
       const entries=[];
       if(/7:652|probation|trial period/i.test(law))entries.push(['Dutch Civil Code — probation period (Article 7:652)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=652']);
       if(/7:634|annual leave|four weeks|160 hours/i.test(law))entries.push(['Dutch Civil Code — paid annual leave (Article 7:634)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=634']);
-      if(/BuWav|salary|holiday allowance/i.test(law))entries.push(['Highly skilled migrant salary rules — official regulation',laws.pay[3]]);
+      if(/BuWav|salary|holiday allowance/i.test(law)&&!/expat scheme/i.test(law))entries.push(['Highly skilled migrant salary rules — official regulation',laws.pay[3]]);
       if(/work permission|authorisation|Wet arbeid/i.test(law))entries.push(['Dutch work authorisation rules — official law',laws.work[3]]);
       if(/30%|27%|tax-free/i.test(law))entries.push(['Tax scheme — official guidance',references.tax[0][1]]);
       const unique=new Set();for(const [label,url] of entries){if(!url||unique.has(url))continue;unique.add(url);const a=document.createElement('a');a.textContent=label+' ↗';a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}
@@ -1107,7 +1108,7 @@ class Office extends Phaser.Scene{
      }
     }
     if((!to||spec.direct)&&!spec.title)return confirm()
-    this.panel(to?'Review your message to '+to:(spec.title||'Review your selected action'),email,[[to?'Send proposal':'Apply this action',confirm],['Choose another option',page]],[['Legal Advisor',()=>this.advisor(preview,spec.keys)]])
+    this.panel(to?'Review your message to '+to:(spec.title||'Review your selected action'),email,[[to?(/^Re:/.test(subject||'')?'Send reply':'Send proposal'):'Apply this action',confirm],['Choose another option',page]],[['Legal Advisor',()=>this.advisor(preview,spec.keys)]])
    }
    preview()
   },id]
@@ -1247,12 +1248,13 @@ class Office extends Phaser.Scene{
     ]);break
    }
    case 'CH01-07':{
-    const tax='Wet LB art. 31a · The expat scheme has eligibility conditions. Detailed assessment belongs to Chapter 02.'
-    const explain='We cannot guarantee any tax relief or net pay. We will verify eligibility with Payroll during relocation before any application.'
-    say('HR Desk · Message from Alex',f.misled?'I was relying on your figure for rent. What can I count on?':line,[
-     d('T09-A','Clarify that tax relief is conditional',{to:'Alex',subject:'Your offer · tax expectations',body:(f.misled?'I need to correct my earlier message. ':'')+explain,reply:'Thanks. I’ll send the evidence and budget without assuming a saving.',law:tax,patch:{tax:'T09-A',misled:false},button:'Review final offer'}),
-     d('T09-B','Stand by the 30% promise',{body:'Tell Alex he can rely on 30% when he estimates his take-home pay.',by:'Alex',reply:'I’m about to sign a lease. Payroll says the rules have changed. Please correct this in writing before I commit.',law:tax+' The assurance creates reliance risk. No tax claim has been made.',patch:{misled:true,tax:null},button:'Correct the expectation'}),
-     d('T09-C','Refer eligibility to Payroll',{to:'Alex',subject:'Payroll review · relocation',body:(f.misled?'Please disregard the 30% assurance. ':'')+explain+' Payroll will review eligibility. Please wait for their advice.',reply:'I’ll wait for Payroll before relying on any saving. I understand the offer does not guarantee tax relief.',law:tax+' Eligibility remains pending. The conditional offer can proceed.',patch:{tax:'T09-C',misled:false},button:'Review final offer'})
+    const tax='The expat scheme (formerly the 30% ruling) lets the employer pay part of the salary tax-free to cover the extra costs of moving to the Netherlands. For anyone starting in 2027 the maximum is 27%, not 30%, and a higher salary norm applies. Conditions: recruited from abroad, lived more than 150 km from the Dutch border for more than 16 of the 24 months before the first Dutch workday, and a salary that meets the norm. Employer and employee apply together to the Belastingdienst; within 4 months of the first workday it applies from day one. It is a tax facility, not a condition for the HSM work permit, and the employer does not have to pass on the full benefit. Never promise net pay before the Belastingdienst decision.'
+    const explain='Thank you for checking before you sign a lease. The 30% ruling, now called the expat scheme, is not part of your offer, so please don’t count on it yet.\n\n• From 2027 the maximum is 27%, not 30%.\n• It is a tax facility. It is separate from your Dutch work permit and does not affect it.\n• You may qualify: you were recruited from abroad and lived more than 150 km from the Dutch border. Your salary must also meet the 2027 salary norm.\n• We apply together with you to the Belastingdienst within 4 months of your first working day. They decide within about 8 weeks, and the ruling lasts up to 5 years.\n\nPlease base your budget on your gross salary without the ruling. We will check your eligibility once your start date is confirmed.'
+    const ask='Hi,\n\nDaniel mentioned the 30% ruling in our interview. I have already worked out my net salary with it and started looking at apartments in Amsterdam.\n\nCan you confirm I will get the 30%? And do I need it for my work permit?\n\nThanks,\nAlex'
+    say('Inbox · Email from Alex Sharma',f.misled?'Subject · Re: The 30% ruling\n\nHi,\n\nPayroll says the rules changed in 2027 and nothing is guaranteed. I was relying on your 30% for my rent. What can I actually count on?\n\nAlex':'Subject · The 30% ruling: can I count on it?\n\n'+ask,[
+     d('T09-A','Explain how the ruling works, without promising it',{to:'Alex',subject:'Re: The 30% ruling',body:(f.misled?'I need to correct my earlier message. ':'')+explain,reply:'Alex: Thanks, that’s really clear. I’ll budget on my gross salary and send you my address history from the last two years so you can check the 150 km condition.',law:tax,patch:{tax:'T09-A',misled:false},button:'Continue'}),
+     d('T09-B','Confirm he will get 30%',{body:'Tell Alex he can rely on 30% when he estimates his take-home pay.',by:'Alex',reply:'Alex: Great, I’ll sign the lease tomorrow.\n\nOne day later, Payroll: “New 2027 cases get at most 27%, and only after the Belastingdienst approves. Please correct this in writing before he commits.”',law:tax+' A promise like this creates reliance risk.',patch:{misled:true,tax:null},button:'Correct the message'}),
+     d('T09-C','Refer him to Payroll',{to:'Alex',subject:'Re: The 30% ruling',body:(f.misled?'Please disregard the 30% assurance. ':'')+'We cannot confirm any tax relief or net pay yet. Payroll will check whether you qualify for the expat scheme and will contact you. Please wait for their advice before relying on any saving.',reply:'Alex: OK, I’ll wait for Payroll. It would have helped to know the basics now, though. I still don’t know if it affects my permit.',law:tax+' Referring is safe, but HR should be able to explain the basics.',patch:{tax:'T09-C',misled:false},button:'Continue'})
     ]);break
    }
    case 'CH01-08':{
