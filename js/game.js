@@ -1106,7 +1106,7 @@ class Office extends Phaser.Scene{
       if(unique.size)$('header span').append(sources);
      }
     }
-    if(!to&&!spec.title)return confirm()
+    if((!to||spec.direct)&&!spec.title)return confirm()
     this.panel(to?'Review your message to '+to:(spec.title||'Review your selected action'),email,[[to?'Send proposal':'Apply this action',confirm],['Choose another option',page]],[['Legal Advisor',()=>this.advisor(preview,spec.keys)]])
    }
    preview()
@@ -1269,7 +1269,7 @@ class Office extends Phaser.Scene{
    case 'CH01-09':{
     if(!audit(f).clear)return reopen()
     say('HR Desk · Final offer review',summary(f),[
-     d('T11-A','Request final sign-off',{to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+(f.pay==='T06-B'?'The higher package is cleared. ':'The applicable salary requirement is covered. ')+'I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare candidate email'}),
+     d('T11-A','Request final sign-off from Daniel',{direct:true,to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+(f.pay==='T06-B'?'The higher package is cleared. ':'The applicable salary requirement is covered. ')+'I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare the offer for Alex'}),
      ['Reopen a check',reopen]
     ]);break
    }
@@ -1290,7 +1290,7 @@ class Office extends Phaser.Scene{
     }
     const show=()=>{
      const email='Hi Alex,\n\nWe’re offering you the Software Engineer position in Amsterdam, 40 hours over five days. The terms are '+termsText(f.contract)+'.\n\nPay · '+split(PAY[f.pay])+'. Relocation · €2,000, '+moveText(f)+'. Tax treatment is separate.\n\nWe plan the first Dutch HSM filing in early 2027. Work can start only once Dutch authorisation is confirmed. '+(f.tax==='T09-C'?'Payroll will review your case. ':'')+'Any expat allowance is subject to eligibility review during relocation. No net pay is guaranteed.\n\nPlease confirm acceptance or let us know what needs to change.\n\nHR'
-     this.panel('Final offer · To Alex',email,[['Send offer to Alex',()=>{
+     this.panel('Final offer · To Alex','✓ Daniel approved the final offer.\n\n'+email,[['Send offer to Alex',()=>{
       if(!audit(f).clear||!f.reviewed)return this.hold()
       f.mail.push({to:'Alex',subject:'Software Engineer · offer',body:email,response:'Received for review.',id:'offer'})
       f.log.push({id:'offer',label:'Send the approved offer',result:'Correct',scene:s,reply:'Alex received the offer.'})
