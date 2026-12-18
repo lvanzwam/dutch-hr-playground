@@ -529,7 +529,7 @@ function recording(index){
 }
 function renderEffect(kind){
  const rate=audio.sampleRate,pi=Math.PI*2,r=(a,b)=>a+Math.random()*(b-a)
- const duration={click:.07,task:.86,error:.41,surprise:.46,mistake:.48,success:1.04,chapter:1.43}[kind]
+ const duration={stamp:.34,click:.07,task:.86,error:.41,surprise:.46,mistake:.48,success:1.04,chapter:1.43}[kind]
  const buffer=audio.createBuffer(1,Math.ceil(duration*rate),rate),data=buffer.getChannelData(0)
  function layer(start,len,fn){
   const first=Math.round(start*rate),end=Math.min(data.length,first+Math.round(len*rate))
@@ -558,6 +558,8 @@ function renderEffect(kind){
   case 'click':
    grain(0,.033,360,1820,.205,.07);grain(.016,.047,180,830,.127)
    mode(0,418,.026,.008,.001);mode(.013,264,.025,.011,.002);break
+  case 'stamp':
+   grain(0,.05,50,420,.62,.04);mode(0,96,.2,.045,.001,-38);mode(.004,182,.06,.03,.001,-50);grain(.002,.028,900,3400,.12,.05);break
   case 'task':mallet(0,329.63,.068,.14);mallet(.112,493.88,.067,.16);break
   case 'surprise':mallet(0,225,.09,.062,36);mallet(.103,338,.085,.084,119);break
   case 'mistake':mallet(0,370,.079,.066,-29);mallet(.133,283,.094,.096,-66);break
@@ -660,7 +662,7 @@ class Office extends Phaser.Scene{
  preload(){for(const k of ['office','meeting','mara'])this.load.image(k,({'meeting': 'assets/art/meeting-room.webp', 'office': 'assets/art/office.webp', 'mara': 'assets/art/player.webp'})[k])}
  create(){
   buildWalk(this)
-  this.add.image(0,0,'office').setOrigin(0)
+  this.add.image(0,0,'office').setOrigin(0).setDepth(-10)
   this.route=this.textures.createCanvas('trail',W,H)
   this.line=this.add.image(0,0,'trail').setOrigin(0)
   this.shadow=this.add.ellipse(0,0,112,22,0x331809,.32)
@@ -684,6 +686,7 @@ class Office extends Phaser.Scene{
    this.tweens.add({targets:eRing,scale:{from:.9,to:1.5},alpha:{from:.9,to:0},duration:1500,repeat:-1,ease:'Quad.easeOut'})
   }
 
+  this.livingOffice()
   this.film=this.add.image(W/2,H/2,'meeting').setVisible(false)
   this.dust=Array.from({length:44},()=>this.add.circle(Math.random()*W,Math.random()*H,Math.random()*2+.7,0xffefac,.35))
   this.rays=this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);this.reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -817,13 +820,13 @@ class Office extends Phaser.Scene{
   this.hero.visible=this.shadow.visible=true
   this.x=825;this.y=808;this.phase=0;this.flip=false;this.at=-1
   this.berlinEnvelope.setVisible(false);this.berlinPickupPending=false;
-  this.f={history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}};this.id='CH01-01';this.task();this.close()
+  this.shownCoins=0;this.celebrated=false;this.f={history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}};this.id='CH01-01';this.task();this.close()
   effect('task')
  }
  caseFile(){
   const el=$('#case');if(!el||!this.f)return
   const cur=moduleOf(this.id),names=['Law','Salary','Permit']
-  el.replaceChildren(...modules.map((m,i)=>{const b=document.createElement('span'),done=moduleReady(this.f,i);b.className=done?'done':i===cur?'now':'';b.textContent=(done?'✓ ':'')+names[i];b.title=m.name;return b}),(()=>{const c=document.createElement('span');c.className='coin';c.textContent='🪙 '+(this.f.coins||0);c.title='Coins';return c})())
+  el.replaceChildren(...modules.map((m,i)=>{const b=document.createElement('span'),done=moduleReady(this.f,i);b.className=done?'done':i===cur?'now':'';b.textContent=(done?'✓ ':'')+names[i];b.title=m.name;return b}),(()=>{const c=document.createElement('span');c.className='coin';c.textContent='🪙 '+(this.shownCoins??(this.f.coins||0));c.title='Coins';return c})())
  }
  coin(n){const f=this.f;f.coins=Math.max(0,(f.coins||0)+n);this.caseFile()}
  badge(n){const h=$('header b');if(!h)return;h.querySelector('.coin-badge')?.remove();const b=document.createElement('i');b.className='coin-badge'+(n<0?' minus':n===0?' zero':'');b.textContent=(n>0?'+':n<0?'−':'')+Math.abs(n)+' 🪙';h.append(b)}
@@ -842,7 +845,7 @@ class Office extends Phaser.Scene{
  close(){
   this.caseFile();$('#cut').hidden=true;$('#modal-shade').hidden=true
   this.follow=true;this.modal=false;this.busy=false;$('section').hidden=true;$('#map').hidden=false
-  this.film.visible=false;this.cameras.main.setZoom(1);this.input.setDefaultCursor('default');this.layout()
+  this.film.visible=false;this.cameras.main.setZoom(1);this.input.setDefaultCursor('default');this.layout();this.coinFx()
  }
  block(){const i=moduleOf(this.id);return i>=0?'Block '+(i+1)+' / 3 · '+modules[i].room:['CH01-09','CH01-10'].includes(this.id)?'Final offer · HR Office':this.id==='CH01-12'?'HR · Follow-up':'Case review'}
  moduleSummary(i,action,label){
@@ -882,7 +885,7 @@ class Office extends Phaser.Scene{
   panel.querySelectorAll('.choice-instruction, .manager-brief, .scenario-law-sources').forEach(node=>node.remove());
   // Every modal owns its own content; never reuse contract-choice DOM across rooms.
   $('footer').replaceChildren(); $('footer').classList.remove('offer-select');
-  panel.dataset.scene=this.id;panel.hidden=false;const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Berlin)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Daniel · Berlin')?'Daniel':name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
+  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Berlin)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Daniel · Berlin')?'Daniel':name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
   $('header b').textContent=name
   const body=$('header span')
   panel.classList.toggle('offer',Array.isArray(line));panel.classList.toggle('review',name.startsWith('Case Review'));panel.classList.toggle('mail',name.startsWith('Email preview'));panel.classList.toggle('advice',name.startsWith('Legal Advisor'))
@@ -1409,7 +1412,7 @@ class Office extends Phaser.Scene{
    }
    dashboard.append(guide);
   }
-  body.append(dashboard);$('section').classList.add('chapter-results');if(f.signed){$('#cut').className='alex';$('#cut').hidden=false}
+  body.append(dashboard);$('section').classList.add('chapter-results');if(f.signed){$('#cut').className='alex';$('#cut').hidden=false;this.celebrate()}
  }
  go(i,x,y){
   if(this.busy||this.modal)return
@@ -1454,6 +1457,86 @@ class Office extends Phaser.Scene{
   }
   c.restore();this.route.refresh()
  }
+ livingOffice(){
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,tex=this.textures.get('office')
+  // Speech bubble above the person the player should talk to next.
+  this.bubble=this.add.container(0,0).setDepth(7).setVisible(false)
+  const bob=this.add.container(0,0),bg=this.add.graphics()
+  bg.fillStyle(0x331809,.25).fillRoundedRect(-23,-15,50,32,14)
+  bg.fillStyle(0xfffaf0,1).fillRoundedRect(-26,-19,52,32,14).lineStyle(2,0x76513b,1).strokeRoundedRect(-26,-19,52,32,14)
+  bg.fillStyle(0xfffaf0,1).fillTriangle(-12,11,-2,11,-16,24).lineStyle(2,0x76513b,1).lineBetween(-12,13,-16,24).lineBetween(-16,24,-2,13)
+  const dots=[-12,0,12].map(x=>this.add.circle(x,-3,3.6,0x76513b))
+  bob.add([bg,...dots]);this.bubble.add(bob)
+  if(!calm){
+   this.tweens.add({targets:bob,y:-7,duration:640,yoyo:true,repeat:-1,ease:'Sine.easeInOut'})
+   dots.forEach((d,i)=>this.tweens.add({targets:d,alpha:{from:.25,to:1},duration:420,delay:i*160,yoyo:true,repeat:-1,ease:'Sine.easeInOut'}))
+  }
+  // Document stamps on decision results.
+  const sec=$('section')
+  new MutationObserver(()=>{
+   const c=sec.classList,skip=c.contains('learning-summary')||c.contains('chapter-results')||c.contains('review')
+   const kind=skip?'':c.contains('feedback-bad')?'rejected':c.contains('feedback-good')?'approved':''
+   if(kind===(sec.dataset.stamped||''))return
+   sec.dataset.stamped=kind;sec.querySelector('.stamp')?.remove();if(!kind)return
+   const st=document.createElement('div'),sp=document.createElement('span');st.className='stamp '+kind;sp.textContent=kind==='rejected'?'REJECTED':'APPROVED'
+   st.append(sp);sec.append(st);effect('stamp',calm?0:.14)
+  }).observe(sec,{attributes:true,attributeFilter:['class']})
+  if(calm)return
+  const piece=(name,x,y,w,h,ox,oy)=>{tex.add(name,0,x,y,w,h);return this.add.image(x+w*ox,y+h*oy,'office',name).setOrigin(ox,oy).setDepth(-5)}
+  // Canal: soft glints on the water.
+  const inWater=(x,y)=>x>4&&y>312&&y<690&&x<300-(y-290)*.55-18&&!(x<120&&y>366&&y<468)
+  const spot=()=>{let x,y;do{x=Math.random()*230;y=312+Math.random()*378}while(!inWater(x,y));return [x,y]}
+  for(let i=0;i<16;i++){
+   const g=this.add.ellipse(0,0,14+Math.random()*16,2.4,0xfff3c8,0).setDepth(-5).setBlendMode(Phaser.BlendModes.ADD)
+   const move=()=>{const [x,y]=spot();g.setPosition(x,y)};move()
+   this.tweens.add({targets:g,alpha:{from:0,to:.55},scaleX:{from:.6,to:1.25},duration:900+Math.random()*700,delay:Math.random()*2400,yoyo:true,repeat:-1,repeatDelay:300+Math.random()*1400,ease:'Sine.easeInOut',onRepeat:move})
+  }
+  // Boat bobbing, with small ripples.
+  const boat=piece('boatLive',0,372,114,92,.5,.62)
+  this.tweens.add({targets:boat,y:boat.y+2,angle:.9,duration:2100,yoyo:true,repeat:-1,ease:'Sine.easeInOut'})
+  for(let i=0;i<2;i++){const r=this.add.ellipse(60,452,70,12).setStrokeStyle(1.4,0xfff1c4,.55).setDepth(-5)
+   this.tweens.add({targets:r,scale:{from:.8,to:1.5},alpha:{from:.6,to:0},duration:2600,delay:i*1300,repeat:-1,ease:'Quad.easeOut'})}
+  // Tulips swaying from their base.
+  ;[['tulipTable',975,262,60,46,.5,1],['tulipDesk',250,560,100,68,.5,1],['tulipPlanter',146,446,100,86,.5,1],['tulipLow',6,676,130,118,.5,1]].forEach(([n,x,y,w,h,ox,oy],i)=>{
+   const f=piece(n,x,y,w,h,ox,oy);f.angle=-1.3
+   this.tweens.add({targets:f,angle:1.3,duration:2500+i*420,delay:i*350,yoyo:true,repeat:-1,ease:'Sine.easeInOut'})
+  })
+  // A mug of tea on the HR desk, with rising steam.
+  const mug=this.add.graphics().setDepth(-5)
+  mug.fillStyle(0x331809,.22).fillEllipse(578,334,22,6)
+  mug.fillStyle(0xf4ead6,1).fillRoundedRect(570,318,15,15,3).lineStyle(1.5,0x6b4a33,1).strokeRoundedRect(570,318,15,15,3)
+  mug.lineStyle(2,0x6b4a33,1).strokeCircle(588,325,4.5).fillStyle(0x7a4a2a,1).fillEllipse(577.5,319.5,13,3.5)
+  for(let i=0;i<3;i++){const w=this.add.circle(577,314,4.5,0xffffff,0).setDepth(-5)
+   this.tweens.add({targets:w,y:{from:314,to:282},x:{from:576+i,to:572+i*5},scale:{from:.6,to:1.8},alpha:{values:[0,.38,0]},duration:2200,delay:i*730,repeat:-1,ease:'Sine.easeOut'})}
+ }
+ coinFx(){
+  const f=this.f;if(!f)return
+  const to=f.coins||0,from=this.shownCoins??to;this.shownCoins=to;if(to===from)return
+  const chip=$('#case .coin');if(!chip)return
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const count=()=>{if(calm){chip.textContent='🪙 '+to;return}
+   const t0=performance.now(),step=n=>{const k=Math.min(1,(n-t0)/650);chip.textContent='🪙 '+Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  const pulse=c=>{chip.classList.remove('gain','lose');void chip.offsetWidth;chip.classList.add(c)}
+  chip.textContent='🪙 '+from
+  if(to<from||calm){if(to<from)pulse('lose');count();return}
+  const r=chip.getBoundingClientRect(),tx=r.left+14,ty=r.top+r.height/2,n=Math.min(6,Math.max(2,Math.round((to-from)/2)))
+  for(let i=0;i<n;i++){
+   const c=document.createElement('i'),sx=innerWidth/2+(Math.random()-.5)*140,sy=innerHeight*.6+(Math.random()-.5)*70
+   c.className='fly-coin';c.textContent='🪙';c.style.left=sx+'px';c.style.top=sy+'px';document.body.append(c)
+   const a=c.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-80%) scale(1.15)',opacity:1,offset:.25},{transform:`translate(calc(-50% + ${tx-sx}px),calc(-50% + ${ty-sy}px)) scale(.65)`,opacity:.9}],{duration:720,delay:i*75,easing:'cubic-bezier(.45,0,.55,1)',fill:'both'})
+   a.onfinish=()=>{c.remove();if(i===n-1){pulse('gain');count()}}
+  }
+ }
+ celebrate(){
+  if(this.celebrated||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  this.celebrated=true
+  const box=document.createElement('div');box.className='shower';box.setAttribute('aria-hidden','true')
+  for(let i=0;i<34;i++){const e=document.createElement('i');e.textContent=i%3?'🪙':'🌷'
+   e.style.left=Math.random()*100+'%';e.style.fontSize=16+Math.random()*16+'px'
+   e.style.animationDuration=2.3+Math.random()*1.4+'s';e.style.animationDelay=Math.random()*.9+'s'
+   e.style.setProperty('--spin',(Math.random()*540-270)+'deg');e.style.setProperty('--drift',(Math.random()*80-40)+'px');box.append(e)}
+  document.body.append(box);setTimeout(()=>box.remove(),4800)
+ }
  update(t,dt){
   this.frame(false,dt)
   this.line.visible=!this.finished&&!this.modal&&!this.walking
@@ -1463,6 +1546,8 @@ class Office extends Phaser.Scene{
   if(this.walking)this.hero.setTexture('stride',1+Math.floor(this.phase*24)%24).setOrigin(.5,530/576).setScale(h/500)
   else this.hero.setTexture('mara').setOrigin(.49,712/768).setScale(h/677,h/677*(1+.004*Math.sin(t/530)))
   this.shadow.setPosition(this.x,this.y-5).setScale(h/245)
+  if(this.bubble){const n=[null,[1112,206],[1420,214],[436,494]][this.target],show=!!n&&!this.modal&&!this.finished
+   this.bubble.setVisible(show);if(show)this.bubble.setPosition(n[0],n[1])}
   this.dust.forEach((p,i)=>{p.x+=dt*.006;p.y-=dt*.009;p.alpha=.21+.19*Math.sin(t/760+i);if(p.y<0)p.y=H;if(p.x>W)p.x=0})
   this.rays.clear();for(let i=0;i<4;i++){const sway=this.reduceMotion?0:Math.sin(t/3200+i*1.3)*38,x=W*(.04+.24*i)+sway,k=H*.5;this.rays.fillStyle(0xffe2a0,.03+(this.reduceMotion?.01:.018*(1+Math.sin(t/2300+i*1.7))));this.rays.fillPoints([{x,y:0},{x:x+130,y:0},{x:x+130+k,y:H},{x:x+k,y:H}],true)}
  }
