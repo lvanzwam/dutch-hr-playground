@@ -72,7 +72,7 @@ const CHAPTER={
    "character": "HR",
    "objective": "Plan first Dutch HSM application and conditional start",
    "interaction": "Decision",
-   "completion": "Record planned filing while age 29; no actual filing/permission"
+   "completion": "Record the planned filing; no actual filing or permission yet"
   },
   "CH01-07": {
    "title": "Tax expectations",
@@ -152,7 +152,7 @@ const CHAPTER={
    "from": "CH01-03A",
    "label": "Record DOB and German permit type",
    "to": "CH01-04",
-   "result": "Age 29; no Dutch HSM permit; standard under-30 2027 category planned.",
+   "result": "Age 27; no Dutch HSM permit; standard under-30 2027 category planned.",
    "classification": "Correct",
    "learning": "Document verification"
   },
@@ -426,7 +426,7 @@ const laws={
  leave:['Burgerlijk Wetboek 7:634','ten minste vier maal de overeengekomen arbeidsduur per week','For a full year on 40 hours, the minimum is 160 paid hours. That is 20 eight-hour days. Accrual is proportional for a partial year. An employment agreement may grant more.','https://wetten.overheid.nl/BWBR0005290/#Boek7_Titeldeel10_Afdeling3_Artikel634'],
  pay:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a), (5)','waartoe niet wordt gerekend de door de werkgever te betalen vakantiebijslag','For this highly skilled migrant (HSM) application, exclude holiday allowance. Check the market rate independently. The internal pay band is company policy. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
  work:['Wet arbeid vreemdelingen · art. 2(1)','Het is een werkgever verboden een vreemdeling in Nederland arbeid te laten verrichten zonder tewerkstellingsvergunning','The general prohibition has exceptions. The German card alone does not authorise this Dutch job. Check the Dutch HSM route, the decision and any work endorsement or conditions before the start.','https://wetten.overheid.nl/BWBR0007149/#ParagraafII_Artikel2'],
- age:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a)','indien hij de leeftijd van dertig jaar niet heeft bereikt','For this first application, age at valid filing determines the category. The offer date is separate. Alex turns 30 on 22 January 2027. Verify the applicable salary criterion against the actual filing date; the offer date is separate. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
+ age:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a)','indien hij de leeftijd van dertig jaar niet heeft bereikt','For a first application, age on the filing date decides the category. Alex is 27 (born 22 January 1999), so the under-30 criterion applies. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
  tax:['Wet LB 1964 · art. 31a(8)–(9) · Belastingplan 2025, art. X(D)(2)','In het achtste en negende lid wordt «30%» telkens vervangen door «27%».','For a new participant in 2027, 27% is a maximum tax-free allowance, not a tax rate. Verify recruitment abroad, the taxable salary floor and residence over 150 km from the border for more than 16 of the 24 months before the first Dutch workday. Employer and employee apply jointly.','https://zoek.officielebekendmakingen.nl/stb-2024-434.html']
 }
 const topics={'01':['terms'],'02':['terms','tax'],'03A':['work','age'],'04':['terms','leave'],'03B':['pay'],'05':['pay','age'],'03C':['work'],'06':['age','pay'],'07':['tax'],'08':['tax'],'09':['terms','leave','pay','work','tax'],'10':['terms','pay','work','tax'],'12':['pay']}
@@ -460,7 +460,7 @@ function moduleOutcome(f,i){
 }
 function moduleLesson(f,i){
  if(i===0)return 'A six-month contract cannot include probation. The permitted probation period depends on contract duration. At 40 hours a week, statutory annual leave is 160 hours per full year, accrued proportionally.'
- if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. If Alex first applies on or after 22 January 2027, reassess against €6,168. Market-rate pay and internal approval are separate requirements.'
+ if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. Alex is 27, so this is the criterion that applies. Market-rate pay and internal approval are separate requirements.'
  return 'A German residence card does not itself authorise this Dutch job. The offer may be conditional, but actual permission must be verified before work begins.'
 }
 const status={
@@ -490,7 +490,7 @@ function termsText(id){
 }
 const moveText=f=>f.relocationDecision==='housing'?'temporary accommodation first':'moving costs first'
 const original='Daniel’s request · 4 January 2027\n\nSoftware Engineer · 40 hours, five days a week. Six months, two months’ probation and 18 paid days per year. €4,400 gross monthly base plus 8% holiday allowance separately. €2,000 relocation. Start ASAP. Daniel mentioned the 30% ruling.'
-const profile='Alex Sharma · Software Engineer\nIndian national · Born 22 January 1997 · Age 29\n\nSix years of experience. Living and working in Berlin for three years. Regular German work residence permit, not an EU Blue Card.'
+const profile='Alex Sharma · Software Engineer\nIndian national · Born 22 January 1999 · Age 27\n\nSix years of experience. Living and working in Berlin for three years. Regular German work residence permit, not an EU Blue Card.'
 const permit='German national work residence permit. No Dutch permission on file. The Dutch company is an IND recognised sponsor. No reduced HSM criterion applies in this case.'
 const calc='€4,400 monthly base • €352 holiday allowance separately.\n€4,523 applicable 2027 threshold • €123 shortfall.\n\n'+warning
 function summary(f){
@@ -499,7 +499,7 @@ function summary(f){
   ['Terms',TERMS[f.contract]?.[0]+' · '+(f.contract==='T04-C'?'No probation, initial review only':TERMS[f.contract]?.[1]+' written, equal probation')+' · '+f.approver+' approved'],
   ['Leave','20 days/year, prorated · 40h over 5 days'],
   ['Gross pay',split(PAY[f.pay])+' · Finance approved'],
-  ['HSM plan','Filing date pending · turns 30 on 22 Jan · not filed'],
+  ['HSM plan','Filing date pending · under 30 · not filed'],
   ['Start','Only after Dutch work authorisation'],
   ['Tax',(f.tax==='T09-C'?'Payroll review · ':'')+'Eligibility review in Chapter 02. No net pay guarantee.'],
   ['Move','€2,000 approved · '+moveText(f)+' · Tax separate']
@@ -965,7 +965,7 @@ class Office extends Phaser.Scene{
  }
  renderPermit(body){
   const doc=document.createElement('div');doc.className='permit-paper'
-  doc.innerHTML='<div class="permit-card"><div class="permit-top"><div><small>DEUTSCHLAND · GERMANY</small><h2>Aufenthaltstitel</h2><div>Residence permit</div></div><strong class="permit-specimen">SPECIMEN</strong></div><div class="permit-content"><div class="permit-photo" role="img" aria-label="Fictional portrait of Alex Sharma"></div><dl class="permit-fields"><div><dt>Familienname / Surname</dt><dd>SHARMA</dd></div><div><dt>Vorname / Given name</dt><dd>ALEX</dd></div><div><dt>Geburtsdatum / Date of birth</dt><dd>22.01.1997</dd></div><div><dt>Staatsangehörigkeit / Nationality</dt><dd>IND · India</dd></div></dl></div><dl class="permit-more"><div><dt>Art des Titels / Type</dt><dd>Aufenthaltserlaubnis</dd></div><div><dt>Gültig bis / Valid until</dt><dd>30.11.2027</dd></div><div class="permit-wide"><dt>Remarks</dt><dd>Employment in Germany subject to permit conditions.</dd></div></dl><div class="permit-bottom">TRAINING SAMPLE · FICTIONAL DATA · NOT VALID</div></div><div class="permit-file-note"><strong>HR file note</strong><p>German national work residence permit, not an EU Blue Card. No Dutch work permission on file.</p><p>The Dutch employer is an IND recognised sponsor. No reduced HSM criterion applies in this case.</p></div>'
+  doc.innerHTML='<div class="permit-card"><div class="permit-top"><div><small>DEUTSCHLAND · GERMANY</small><h2>Aufenthaltstitel</h2><div>Residence permit</div></div><strong class="permit-specimen">SPECIMEN</strong></div><div class="permit-content"><div class="permit-photo" role="img" aria-label="Fictional portrait of Alex Sharma"></div><dl class="permit-fields"><div><dt>Familienname / Surname</dt><dd>SHARMA</dd></div><div><dt>Vorname / Given name</dt><dd>ALEX</dd></div><div><dt>Geburtsdatum / Date of birth</dt><dd>22.01.1999</dd></div><div><dt>Staatsangehörigkeit / Nationality</dt><dd>IND · India</dd></div></dl></div><dl class="permit-more"><div><dt>Art des Titels / Type</dt><dd>Aufenthaltserlaubnis</dd></div><div><dt>Gültig bis / Valid until</dt><dd>30.11.2027</dd></div><div class="permit-wide"><dt>Remarks</dt><dd>Employment in Germany subject to permit conditions.</dd></div></dl><div class="permit-bottom">TRAINING SAMPLE · FICTIONAL DATA · NOT VALID</div></div><div class="permit-file-note"><strong>HR file note</strong><p>German national work residence permit, not an EU Blue Card. No Dutch work permission on file.</p><p>The Dutch employer is an IND recognised sponsor. No reduced HSM criterion applies in this case.</p></div>'
   body.replaceChildren(doc)
  }
 
@@ -998,7 +998,7 @@ class Office extends Phaser.Scene{
    return
   }
   if(i===0){$('#cut').hidden=true;this.film.visible=false;
-   if(this.f.berlinQuest==='search')return this.panel('Find Alex’s letter','Daniel says Alex sent a letter about the proposed Berlin remote-work arrangement. Look around the HR desk, find the envelope and tap it in the office scene.',[['Search the office',()=>this.close()]]);
+   if(this.f.berlinQuest==='search')return this.panel('Find Alex’s letter','Daniel says Alex sent a letter about the proposed Berlin remote-work arrangement. The office post goes to Reception. Ask the office manager for it.',[['Go to Reception',()=>{this.close();this.go(3)}]]);
    return this.page()}
 
   this.fade(()=>{
@@ -1134,16 +1134,17 @@ class Office extends Phaser.Scene{
  }
  berlinResolution(){
   const f=this.f;
+  const law='Alex comes to the Netherlands as a highly skilled migrant (HSM). The HSM permit covers work in the Netherlands for the Dutch sponsor.\nRemote work from Germany and the HSM route don’t combine: he cannot start working for the Dutch company before the Dutch permit is granted.\nOrder: Dutch HSM permit first, then the start in Amsterdam.\nThe expat scheme (27% from 2027) is prepared at the same time and applied for within 4 months of his first workday. It is a tax benefit, not a condition for the permit.'
   const respond=(title,body,classification,delta,label)=>{
-   f.log.push({id:'BERLIN-'+classification,scene:this.id,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law:'The company may decline a Berlin remote start. Before permitting work from Germany, verify German work eligibility, employment, payroll, tax and social-security obligations. Dutch authorisation is required before work in the Netherlands; expat tax relief is a separate matter and not a work-start requirement.',coins:delta});this.coin(delta)
+   f.log.push({id:'BERLIN-'+classification,scene:this.id,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law,coins:delta});this.coin(delta)
    f.berlinQuest='done';this.task();
-   this.panel(title,body,[['Return to the assigned task',()=>{this.close();this.go(this.target)}]],[]);this.badge(delta)
+   this.panel(title,body+'\n\nWhy this matters\n'+law,[['Return to the assigned task',()=>{this.close();this.go(this.target)}]],[]);this.badge(delta)
    $('section').classList.add(classification==='Correct'?'feedback-good':classification==='Incorrect'?'feedback-bad':'feedback-risk')
   };
-  this.panel('Daniel · Remote start while relocating','Did you find Alex’s letter? He is relocating from Germany to the Netherlands, and I already mentioned next Monday to him. What should we do?',[
-   ['Decline the Berlin start; keep Amsterdam start conditional',()=>respond('Good decision','Daniel: Agreed. For this hire, we will not support a remote start in Berlin. We will verify Dutch work authorisation before Alex works in Amsterdam. Payroll can assess expat tax relief separately.','Correct',10,'Decline Berlin start; verify Dutch work authorisation')],
-   ['Check German work permission, employment, payroll, tax and social security first',()=>respond('Follow-up required','Daniel: Good point. We do not have enough information to approve a German remote start. Hold the start while Legal and Payroll assess it. For this chapter, we proceed with the conditional Amsterdam offer only.','Pending',0,'Assess German remote-work requirements before approval')],
-   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: Legal and Payroll stopped the proposed start because German work permission and cross-border employer obligations have not been verified. I must retract that promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
+  this.panel('Daniel · Remote start while relocating','Did you find Alex’s letter? He asks if he can start remotely from Berlin next Monday while he waits for his Dutch permit. I already mentioned Monday to him. What should we do?',[
+   ['Decline remote work: the HSM permit is for work in the Netherlands',()=>respond('Good decision','Daniel: Right. Remote work from Berlin doesn’t fit the highly skilled migrant route. Alex relocates, we apply for his Dutch HSM permit first, and he starts in Amsterdam once it is granted. Payroll prepares the 30% ruling application for his first day. I’ll tell him today.','Correct',10,'Decline remote work: permit first, then start in Amsterdam')],
+   ['Check German payroll and social security first',()=>respond('Risk identified','Daniel: That would take weeks and misses the point. Alex is coming on the highly skilled migrant route, and that permit is for work in the Netherlands. Remote work from Berlin isn’t the route. He starts in Amsterdam once the permit is granted.','Risk',0,'Check German payroll and social security first')],
+   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I’ll confirm it then. Wait, Legal says no: Alex would be working for us without a Dutch permit, and remote work doesn’t combine with the highly skilled migrant route. I have to take back my promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
   ]);
  }
  manager(){
@@ -1252,8 +1253,8 @@ class Office extends Phaser.Scene{
     ]);break
    }
    case 'CH01-06':{
-    say('Application plan','Alex is 29 on 4 January 2027 and turns 30 on 22 January. The Dutch application is planned for Chapter Two. Plan filing before 22 January. If filing takes place on or after his birthday, the standard 30+ criterion is €6,168; reopen salary approval. No work in the Netherlands may start until authorisation is confirmed.',[
-     d('T08-A','Plan first HSM application and conditional start',{body:'Record a filing plan, check the 22 January birthday deadline and keep the start conditional.',reply:'The plan is recorded. The age-based salary criterion must be rechecked at filing; actual filing and authorisation remain pending.',law:'IND: signing an offer does not establish work authorisation.',patch:{plan:'T08-A',conditional:true},button:'Discuss tax expectations'}),
+    say('Application plan','Alex is 27, so the 2027 under-30 salary criterion of €4,523 applies. The Dutch HSM application is planned for Chapter Two. No work in the Netherlands may start until the permit is granted.',[
+     d('T08-A','Plan first HSM application and conditional start',{body:'Record the filing plan and keep the start conditional until the Dutch HSM permit is granted.',reply:'The plan is recorded. Actual filing and authorisation remain pending.',law:'IND: signing an offer does not establish work authorisation.',patch:{plan:'T08-A',conditional:true},button:'Discuss tax expectations'}),
      d('T08-B','Confirm an immediate unconditional start',{body:'Tell the manager Alex can start immediately.',reply:'Daniel must hold the start. Dutch authorisation is not confirmed.',law:'Wav art. 2: verify authorisation before productive work starts.',patch:{plan:null,conditional:false,route:false},button:'Correct start plan'})
     ]);break
    }
@@ -1412,7 +1413,7 @@ class Office extends Phaser.Scene{
     ['Minimum paid leave','For a full year working 40 hours a week, the legal minimum is 20 paid days.','leave'],
     ['Salary for international hires','Highly skilled migrant salary requirements depend on the applicable category. Holiday allowance does not count towards the threshold.','pay'],
     ['Permission to work in the Netherlands','A German residence permit does not automatically allow Alex to work in the Netherlands. Dutch work authorisation must be checked before work starts.','work'],
-    ['Age and the HSM application','Alex turns 30 on 22 January 2027. The actual application timing matters when checking which salary criterion applies.','age'],
+    ['Age and the HSM application','Alex is 27, so the 2027 under-30 salary criterion (€4,523) applies. Age on the filing date decides the category.','age'],
     ['Tax relief for employees recruited abroad','The expat scheme has eligibility conditions. Never promise a specific tax benefit before it is checked.','tax']
    ];
    for(const [name,explain,key] of lessons){

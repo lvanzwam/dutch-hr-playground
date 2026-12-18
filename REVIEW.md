@@ -7,12 +7,12 @@ Reviewed 18 December 2026; source: Dutch-HR-Playground-2027-v32.html; fixes port
 - 2027 standard HSM under 30: €4,523 gross monthly excluding holiday allowance; 30+: €6,168; reduced criterion €3,241 if applicable. €4,400 is €123 below the under-30 criterion. Market rate and sponsor requirements remain separate.
 - A regular German work residence permit does not by itself establish Dutch work authorisation. An actual Dutch application and permission remain open; the offer is conditional.
 - For new expat scheme participants in 2027 the maximum is 27%, subject to eligibility; it is not a condition of work permission.
-- German remote work should be assessed under relevant German and cross-border rules, not deemed universally prohibited because of relocation.
+- Berlin event (story rule): Alex comes on the highly skilled migrant route, which covers work in the Netherlands. The game treats a remote start from Germany as not combinable with that route: Dutch permit first, then the start in Amsterdam.
 
 ## Targeted revisions in this repository-ready copy
 - Corrected the Berlin responses and distinguished policy, pending cross-border checks and unverified start. Included Berlin in decision results.
 - Avoided reference to the discrepant English IND news page (listed €4,323 when checked); retained the official Gazette, Dutch IND and correct English IND business newsletter.
-- Added explicit warning to reassess salary at filing on/after Alex's 30th birthday.
+- Alex's date of birth is 22 January 1999 (age 27), so only the 2027 under-30 criterion applies in Chapter 1.
 - Fixed the six-month contract housing-request loop: Finance can approve prioritising temporary housing within existing budget, then return to final review.
 - Updated task navigation after the relocation hand-off and Berlin event.
 - Recorded approved-after-review outcomes, removed positive reward for risky decisions, and defaulted unrecognised classifications to pending.
