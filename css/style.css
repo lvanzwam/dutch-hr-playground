@@ -5,7 +5,7 @@ main{width:100%;height:100vh;height:100dvh;overflow:hidden;position:relative;use
 #world,canvas,#curtain,article{position:absolute;inset:0;width:100%;height:100%}
 button{color:inherit;font:inherit;cursor:pointer;transition:filter .2s,transform .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #ffdc8d}
-@media(hover:hover){button:hover{filter:brightness(1.13);transform:translateY(-2px)}}
+@media(hover:hover){button:hover{filter:brightness(1.13)}}
 button:active{transform:translateY(1px)}
 [hidden]{display:none!important}
 #curtain{background:#211c15;transition:opacity .38s;pointer-events:none}
@@ -156,6 +156,8 @@ section.centered header span{font-size:clamp(14px,2vh,17px)}
 section.centered footer{display:grid;grid-template-columns:1fr;flex:none}
 section.centered footer button{width:100%;max-width:none;min-height:44px;text-align:left;padding:10px 13px}
 section.centered #links{flex:none}
+/* Proposal cards are tall: scroll the whole panel so the offer and question above them never collapse */
+section.centered:has(footer.offer-select) header{flex:none;overflow:visible}
 #modal-progress{color:#655844;font-size:12px;font-weight:650;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid #d5bd98}
 section.feedback-good{border:3px solid #528461}section.feedback-good header b{color:#376647}
 section.feedback-risk{border:3px solid #b98a38}section.feedback-risk header b{color:#895e16}
@@ -305,6 +307,7 @@ section.feedback-risk header b::before{content:'!';margin-right:10px;display:inl
 .simple-decision-results{display:grid;gap:12px}
 .simple-decision-results h3{margin:4px 0 0;color:#315b43;font-size:19px}
 .simple-decision-row{padding:12px;border:1px solid #d6bd91;border-radius:12px;background:#fffaf0}
+section.review header span .simple-decision-row{padding:12px}
 .simple-decision-row>strong{display:block;color:#315b43;font-size:15px;margin-bottom:6px}
 .simple-decision-row p{margin:8px 0 0;font-size:14px;line-height:1.45}
 .simple-decision-row small{display:block;color:#795b3b;font-size:12px;margin-top:3px;font-weight:650}

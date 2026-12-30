@@ -885,7 +885,7 @@ class Office extends Phaser.Scene{
   panel.querySelectorAll('.choice-instruction, .manager-brief, .scenario-law-sources').forEach(node=>node.remove());
   // Every modal owns its own content; never reuse contract-choice DOM across rooms.
   $('footer').replaceChildren(); $('footer').classList.remove('offer-select');
-  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Berlin)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Daniel · Berlin')?'Daniel':name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
+  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Remote start)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
   $('header b').textContent=name
   const body=$('header span')
   panel.classList.toggle('offer',Array.isArray(line));panel.classList.toggle('review',name.startsWith('Case Review'));panel.classList.toggle('mail',name.startsWith('Email preview'));panel.classList.toggle('advice',name.startsWith('Legal Advisor'))
@@ -1085,8 +1085,8 @@ class Office extends Phaser.Scene{
      if(id==='T08-A'&&!(PAY[f.salaryApproved]?.[0]>=4523))return this.hold()
      const result=classify(id);const resolved= result==='Pending'&&['T06-A','T06-B','T10-B'].includes(id)?'Approved after review':result
      if(to)f.mail.push({to,subject,body:email,response:reply,id})
-     const key=id.match(/^T\d+/)?.[0],tries=f.log.filter(x=>x.id.match(/^T\d+/)?.[0]===key).length
-     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(tries?5:10):result==='Incorrect'?-5:result==='Risk'?-5:0
+     const key=id.match(/^T\d+/)?.[0],past=f.log.filter(x=>x.id.match(/^T\d+/)?.[0]===key),tries=past.length,earned=past.some(x=>x.coins>0)
+     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(earned?0:tries?5:10):result==='Incorrect'?-5:result==='Risk'?-5:0
      const item={id,scene:this.id,label,result:resolved,classification:result,reply,law,coins:delta};this.coin(delta)
      for(const old of f.log){
       if(old.closed)continue
@@ -1271,11 +1271,11 @@ class Office extends Phaser.Scene{
    case 'CH01-08':{
     // Relocation support is already approved: informational hand-off, not a decision.
     if(f.concerns){
-     return this.panel('Sophie · Housing request','Alex asked to prioritise temporary housing. Finance approves using the existing €2,000 budget for housing first, without increasing the amount.',[['Record housing approval',()=>{Object.assign(f,{relocation:2000,relocationDecision:'housing',concerns:false,reviewed:false,offerSent:false});this.id='CH01-09';this.task();this.page()}]],this.links(again))
+     return this.panel('Sophie · Housing request','Alex asked to prioritise temporary housing. Finance approves using the existing €2,000 budget for housing first, without increasing the amount.',[['Record housing approval',()=>{Object.assign(f,{relocation:2000,relocationDecision:'housing',concerns:false,reviewed:false,offerSent:false});this.id='CH01-09';this.task();this.leave()}]],this.links(again))
     }
     this.panel('Sophie · Finance confirmation',
      'Finance has confirmed the existing €2,000 relocation allowance for Alex. No additional budget decision is required in this chapter. HR will record the approved amount and coordinate practical arrangements separately.',
-     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:'moving',concerns:false});this.id='CH01-03C';this.task();this.leave()}]],
+     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:f.relocationDecision||'moving',concerns:false});this.id='CH01-03C';this.task();this.leave()}]],
      this.links(()=>this.page()));
     break
    }
@@ -1308,7 +1308,7 @@ class Office extends Phaser.Scene{
       f.mail.push({to:'Alex',subject:'Software Engineer · offer',body:email,response:'Received for review.',id:'offer'})
       f.log.push({id:'offer',label:'Send the approved offer',result:'Correct',scene:s,reply:'Alex received the offer.'})
       f.offerSent=true;effect('paper');this.page()
-     }],['Back',again]],[['Legal Advisor',()=>this.advisor(show)]])
+     }],['Back to the final review',()=>{f.reviewed=false;this.id='CH01-09';this.task();this.page()}]],[['Legal Advisor',()=>this.advisor(show)]])
     }
     show();break
    }
@@ -1395,7 +1395,7 @@ class Office extends Phaser.Scene{
     const label=document.createElement('p');
     const action=document.createElement('span');action.textContent=(resolved||last).label;
     const status=document.createElement('small');
-    status.textContent=resolved?'Correct on attempt '+(attempts.indexOf(resolved)+1):last.result==='Incorrect'?'Needs correction · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):last.result==='Risk'?'Risk to review · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):'Follow-up needed · '+attempts.length+' attempt'+(attempts.length===1?'':'s');
+    status.textContent=resolved?'Correct on attempt '+(attempts.findIndex(x=>x.result==='Correct'||x.result==='Approved after review')+1):last.result==='Incorrect'?'Needs correction · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):last.result==='Risk'?'Risk to review · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):'Follow-up needed · '+attempts.length+' attempt'+(attempts.length===1?'':'s');
     label.append(action,status);row.append(label);
    }
    results.append(row);

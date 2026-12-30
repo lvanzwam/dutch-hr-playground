@@ -20,7 +20,7 @@ Reviewed 18 December 2026; source: Dutch-HR-Playground-2027-v32.html; fixes port
 - No redesign, external service, or new framework. Original v32 attachment is unchanged.
 
 ## Before public release
-1. Run browser-based end-to-end tests on desktop and phone, including every contract option, both salary approvals, all Berlin choices, blocked offer and resume, legal advisor, file views and final report. Local browser binary was unavailable; this has not been completed.
+1. Run browser-based end-to-end tests on desktop and phone, including every contract option, both salary approvals, all Berlin choices, blocked offer and resume, legal advisor, file views and final report. Completed 30 December 2026 in Chromium at 1366×768 and at an emulated iPhone 13 size: every choice, and both the signed and paused endings. Safari, Firefox and physical phones have not been tested.
 2. Add further tests and unify duplicate scenario route/logic definitions; some legacy metadata and non-playable branches remain. The date at filing is not interactively selected; Chapter 02 must revalidate the age and salary threshold before filing.
 3. Consider local progress save and a reset confirmation; no persistence is implemented.
 4. Add accessible keyboard alternatives to map exploration and validate touch targets, contrast and focus.
