@@ -1315,7 +1315,7 @@ class Office extends Phaser.Scene{
    case 'CH01-12':
     say('HR Desk · Offer on hold',f.pause,[
      ...(!f.concerns?[d('T14-A','Reopen salary budget',{to:'Sophie',subject:'Reopen the offer budget',body:'Please reopen the budget review for Alex. No offer is signed.',reply:'Let’s review the salary request together.',patch:{salaryApproved:null,market:false,plan:null,escalated:true}})]:[]),
-     d('T14-B','Discuss housing with Finance',{body:'Ask Sophie to revisit relocation. Any salary issue will remain open.',by:'Sophie',reply:'I’ll review moving costs separately from pay.',patch:{relocation:null,concerns:true}}),
+     ...(f.concerns?[d('T14-B','Discuss housing with Finance',{body:'Ask Sophie to revisit relocation. Any salary issue will remain open.',by:'Sophie',reply:'I’ll review moving costs separately from pay.',patch:{relocation:null,concerns:true}})]:[]),
      d('T14-C','Pause recruitment',{body:'Keep the file unsigned and pause recruitment for now.',reply:'The vacancy stays open. No start has been authorised.',patch:{pause:'The offer is paused. Resume negotiations when ready.'},then:()=>{f.history.push('T14-C');this.review()}})
     ],[['Files',()=>this.library(again)]]);break
    case 'CH01-11':
