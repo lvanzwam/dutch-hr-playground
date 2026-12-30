@@ -26,6 +26,19 @@ for(const k of ['salaryMissing','workMissing','taxPromise','leaveInvalid'])asser
 assert.equal(result.wrongProbation,'Incorrect');assert.equal(result.wrongLeave,'Incorrect');assert.equal(result.unknown,'Pending');assert.equal(result.baseGap,123);
 console.log('PASS: JS syntax, route references, offer audit gates, contract alternatives, classifications, salary gap.');
 
+const saves=vm.runInContext(`(()=>{
+const f={history:['T01'],log:[{id:'T04-A',scene:'CH01-04',label:'a',result:'Correct',reply:'b'}],mail:[],fixes:[],modulesSeen:[0],coins:10,advised:{}};
+const read=(change={},top={})=>readSave(JSON.stringify({version:SAVE_VERSION,id:'CH01-05',f:{...f,...change},...top}));
+return {valid:read()?.f.coins===10&&read().id==='CH01-05',pending:read({pending:'T06-A',pay:'T06-A',salaryApproved:'T06-A'})!==null,
+missing:readSave(null),empty:readSave(''),damaged:readSave('{"version":1,'),notObject:readSave('[]'),
+outdated:read({},{version:0}),unknownScene:read({},{id:'CH09-01'}),inheritedScene:read({},{id:'toString'}),noCase:read({},{f:null}),
+noLog:read({log:undefined}),badLog:read({log:[null]}),badCoins:read({coins:'10'}),badTerms:read({contract:'T04-Z'}),
+badPay:read({salaryApproved:'T06-A'}),badQuest:read({berlinQuest:'x'}),unearnedSignature:read({signed:true}),unsignedEnd:read({},{id:'CH01-11'})}})()`,context);
+const {valid,pending,...rejected}=saves;
+assert.equal(valid,true);assert.equal(pending,true);
+for(const [k,v] of Object.entries(rejected))assert.equal(v,null,k);
+console.log('PASS: saved progress is restored; missing, damaged and outdated saves are ignored.');
+
 const assets=['art/alex.webp','art/alex-wide.webp','art/sophie.webp','art/meeting-room.webp','art/office.webp','art/player.webp','fonts/DMSans.woff2'];
 for (const path of assets) assert.ok(fs.statSync(new URL('../assets/'+path,import.meta.url)).size>0,path);
 const refs=[...game.matchAll(/assets\/art\/[a-zA-Z0-9_.-]+\.webp/g)].map(m=>m[0]);

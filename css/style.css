@@ -66,6 +66,7 @@ aside{font-size:14px}aside em{display:none}
 }
 #tools{z-index:2}
 #curtain{z-index:3}
+#restart{display:block;margin:4px auto -10px;min-height:44px;padding:0 18px;border:0;background:none;color:#ffdc95;font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:3px}
 #advance{background:#ffdfab;border:1px solid #fff1d2;color:#2d2b20;padding:0 21px;min-height:43px;font-weight:640;font-size:14px;border-radius:24px;box-shadow:0 3px 12px #1114}
 nav button,footer button{font-weight:540}
 header b{font-weight:650}
