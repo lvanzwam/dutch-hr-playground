@@ -212,14 +212,6 @@ const CHAPTER={
    "classification": "Pending",
    "learning": "Salary negotiation"
   },
-  "T06-B": {
-   "from": "CH01-05",
-   "label": "Negotiate €4,800 base plus 8% holiday allowance",
-   "to": "CH01-08",
-   "result": "Above €4,523; escalation and explicit approval required.",
-   "classification": "Pending",
-   "learning": "Salary negotiation"
-  },
   "T06-C": {
    "from": "CH01-05",
    "label": "Keep €4,400 and hold the offer",
@@ -400,7 +392,7 @@ const CHAPTER={
  "dialogue": {
   "CH01-02": "We finally found the right person for our engineering team. Alex has six years of experience and exactly the technical skills we need. Finance has approved the salary. He's currently working in Germany but is willing to relocate to Amsterdam. I also mentioned the 30% ruling. Our product launch is approaching, so I need him to start as soon as possible. Can we send the offer today?",
   "CH01-04": "I need a chance to see if he fits the team. Can we find another option?",
-  "CH01-05": "€4,400 is the approved monthly base salary. Why do we need to increase it?",
+  "CH01-05": "€4,400 is the approved monthly base salary. Why do we need more?",
   "CH01-03C": "He already has a work permit in Germany. Can't he just start here on Monday?",
   "CH01-07": "Daniel mentioned the 30% ruling. I've already estimated my net salary and started looking for apartments. Can you confirm it?",
   "CH01-08": "We approved €2,000 for relocation. What additional support would make the move realistic?",
@@ -414,8 +406,7 @@ const TERMS={
  'T04-C':['6 months','None','Daniel','Let’s keep the six months and leave probation out. We’ll use an initial employment review in Chapter Four.']
 }
 const PAY={
- 'T06-A':[4600,368,4968],
- 'T06-B':[4800,384,5184]
+ 'T06-A':[4600,368,4968]
 }
 const euro=n=>'€'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})
 const split=p=>euro(p[0])+' base + '+euro(p[1])+' holiday allowance = '+euro(p[2])+' gross per month'
@@ -1124,7 +1115,8 @@ class Office extends Phaser.Scene{
   },id]
  }
  // The CV and the residence card deliberately show different dates of birth (1997 and 1999).
- // f.dob stays empty until the player settles it: 'early' from the documents, 'late' from the returned draft.
+ // f.dob stays empty until the player settles it: 'early' from the documents,
+ // 'salary' from the talk with Sophie, 'late' from the returned draft.
  queryTool(back){return this.f.dob?[]:[['Query a detail',()=>this.queryDetail(back)]]}
  queryDetail(back){
   const f=this.f,again=()=>this.queryDetail(back)
@@ -1136,12 +1128,12 @@ class Office extends Phaser.Scene{
    ['Return to the document',back]
   ])
  }
- dobAnswer(back,id,label,result,delta,reply,law,when){
+ dobAnswer(back,id,label,result,delta,reply,law,when,title,button){
   const f=this.f
   if(when){f.dob=when;for(const old of f.log)if(old.id.startsWith('DOB-')&&!old.closed){old.closed=label;f.fixes.push(old.label+' → '+label)}}
   f.log.push({id:'DOB-'+id,scene:this.id,result,classification:result,topic:'Date of birth',label,reply,law,coins:delta});this.coin(delta)
   effect(result==='Correct'?'success':'mistake')
-  this.panel(result==='Correct'?'Good decision':result==='Risk'?'Risk identified':'Needs correction',reply+'\n\nWhy this matters\n'+law,[[when?'Continue':'Look at it again',back]])
+  this.panel(title||(result==='Correct'?'Good decision':result==='Risk'?'Risk identified':'Needs correction'),reply+'\n\nWhy this matters\n'+law,[[button||(when?'Continue':'Look at it again'),back]])
   $('section').classList.add(result==='Correct'?'feedback-good':result==='Risk'?'feedback-risk':'feedback-bad');this.badge(delta)
  }
  dobMismatch(back){
@@ -1152,6 +1144,19 @@ class Office extends Phaser.Scene{
    ['Use the date on the residence card',()=>this.dobAnswer(back,'B','Use the residence card without asking','Risk',0,'You picked the right date, but you guessed. Alex confirms it a day later: the CV had a typo. The corrected CV is now in the file.',law,when)],
    ['Keep the date from the CV',()=>this.panel('HR Desk · Date recorded','The HR file now says 22 January 1997, as in the CV.',[['Return to the document',back]])]
   ])
+ }
+ // €6,168 rests on the date of birth in the CV. Sophie checks it against the residence card.
+ ageTalk(text){
+  const again=()=>this.ageTalk('So, what do we do with these two dates?')
+  const law='For this permit, the age on the filing date decides the salary minimum.\nUnder 30 it is €4,523 a month in 2027. From 30 it is €6,168.\nA CV is not an identity document, so compare it with the passport or residence card.'
+  this.panel('Sophie · Finance',text||'That is €1,768 a month more than planned, but I see your reason. I’ll attach his residence card to the request for leadership.\n\nWait. The card says 1999. He is turning 28, not 30. Where does 30 come from?',[
+   ['From his CV. I didn’t compare them. I’ll ask Alex now.',()=>this.dobAnswer(()=>this.page(),'F','Ask Alex after Sophie noticed','Correct',5,'Alex: Oh no, that’s a typo in my CV! I was born in 1999. I’ll show you my passport on our next call and send you a corrected CV.',law,'salary','Alex · Phone call','Go back to Sophie')],
+   ['The CV is right. Please approve €6,168.',()=>this.dobAnswer(again,'G','Ask for €6,168 based on the CV','Incorrect',-5,'Sophie: I can’t ask leadership for €1,768 a month because of a possible typo.',law)],
+   ['Then the card is right. Let’s take €4,600.',()=>this.dobAnswer(again,'H','Use the residence card without asking','Risk',0,'Sophie: Do you know that, or do you hope so? I need one date that somebody has confirmed.',law)]
+  ])
+  const docs=document.createElement('div');docs.className='age-docs'
+  docs.innerHTML='<div><small>CV</small><strong>Alex Sharma</strong><span>Date of birth</span><mark>22 January 1997</mark></div><div class="age-card"><small>Residence card</small><strong>SHARMA, ALEX</strong><span>Date of birth</span><mark>22.01.1999</mark></div>'
+  $('header span').append(docs)
  }
  draftReturned(){
   const again=()=>this.page(),base=PAY[this.f.pay][0],gap=euro(6168-base)
@@ -1231,7 +1236,7 @@ class Office extends Phaser.Scene{
  offerChoices(opts){
   const ids=opts.map(x=>x[2]).filter(Boolean);
   if(!ids.length || ids.some(id=>id.startsWith('T04-')) && this.id!=='CH01-04' || ids.some(id=>id.startsWith('T06-')) && this.id!=='CH01-05')return;
-  const data={'T04-A':['12 months','1 month','20 days'],'T04-B':['Permanent','2 months','20 days'],'T04-C':['6 months','None','20 days'],'T04-D':['6 months','2 months','18 days'],'T04-E':['12 months','2 months','20 days'],'T04-F':['6 months','None','18 days'],'T06-A':['€4,600','€368','€4,968'],'T06-B':['€4,800','€384','€5,184'],'T06-C':['€4,400','€352','€4,752']};const footer=$('footer'),buttons=[...footer.querySelectorAll('button')];let selected=null;footer.classList.add('offer-select');const confirm=document.createElement('button');confirm.className='confirm-proposal';confirm.textContent='Select a proposal first';confirm.disabled=true;buttons.forEach((b,i)=>{const id=opts[i]?.[2],v=data[id];if(!v)return;const originalAction=b.onclick;b.classList.add('proposal-card');b.setAttribute('aria-pressed','false');b.replaceChildren();const h=document.createElement('strong');h.textContent=id==='T04-D'?'Daniel’s original proposal':id==='T06-C'?'Original budget':'Alternative '+String.fromCharCode(65+(id.startsWith('T04')?i-1:i));b.append(h);const labels=id.startsWith('T04')?['Contract','Probation','Annual leave']:['Base salary','Holiday allowance','Monthly equivalent'];v.forEach((value,j)=>{const r=document.createElement('div');r.textContent=labels[j]+': '+value;b.append(r)});b.onclick=()=>{selected={b,originalAction};buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b))});confirm.disabled=false;confirm.textContent='Review selected proposal';};});confirm.onclick=()=>{if(selected)selected.originalAction()};footer.append(confirm)}
+  const data={'T04-A':['12 months','1 month','20 days'],'T04-B':['Permanent','2 months','20 days'],'T04-C':['6 months','None','20 days'],'T04-D':['6 months','2 months','18 days'],'T04-E':['12 months','2 months','20 days'],'T04-F':['6 months','None','18 days'],'T06-A':['€4,600','€368','€4,968'],'T06-B':['€6,168','€493','€6,661'],'T06-C':['€4,400','€352','€4,752']};const footer=$('footer'),buttons=[...footer.querySelectorAll('button')];let selected=null;footer.classList.add('offer-select');const confirm=document.createElement('button');confirm.className='confirm-proposal';confirm.textContent='Select a proposal first';confirm.disabled=true;buttons.forEach((b,i)=>{const id=opts[i]?.[2],v=data[id];if(!v)return;const originalAction=b.onclick;b.classList.add('proposal-card');b.setAttribute('aria-pressed','false');b.replaceChildren();const h=document.createElement('strong');h.textContent=id==='T04-D'?'Daniel’s original proposal':id==='T06-C'?'Original budget':'Alternative '+String.fromCharCode(65+(id.startsWith('T04')?i-1:i));b.append(h);const labels=id.startsWith('T04')?['Contract','Probation','Annual leave']:['Base salary','Holiday allowance','Monthly equivalent'];v.forEach((value,j)=>{const r=document.createElement('div');r.textContent=labels[j]+': '+value;b.append(r)});const why={'T06-A':'The permit minimum is €4,523 if he is under 30.','T06-B':this.f.dob?'This reason is gone. Alex was born in 1999, so he turns 28 this month.':'He turns 30 on 22 January, and signing may slip.','T06-C':'This is the amount Finance has already approved.'}[id];if(why){const q=document.createElement('p');q.className='proposal-why';q.textContent=(id==='T06-B'&&this.f.dob?'':'Reason: ')+why;b.append(q)}if(id==='T06-B'&&this.f.dob){b.disabled=true;return}b.onclick=()=>{selected={b,originalAction};buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b))});confirm.disabled=false;confirm.textContent='Review selected proposal';};});confirm.onclick=()=>{if(selected)selected.originalAction()};footer.append(confirm)}
 
  page(){
   const f=this.f,s=this.id,line=CHAPTER.dialogue[s],again=()=>this.page()
@@ -1272,13 +1277,13 @@ class Office extends Phaser.Scene{
     ]);const doc=document.createElement('div');doc.className='job-offer-paper';doc.innerHTML='<small>FINANCE · INTERNAL DRAFT</small><h2>Compensation proposal</h2><p>Alex Sharma · Software Engineer</p><dl><div><dt>Gross monthly base</dt><dd>€4,400</dd></div><div><dt>Holiday allowance (8%)</dt><dd>€352</dd></div><div><dt>Monthly equivalent</dt><dd>€4,752</dd></div></dl>';$('header span').append(doc);break
    case 'CH01-05':{
     const ask=(id,label)=>{
-     const p=PAY[id],escalation=id==='T06-B'
-     return d(id,label,{to:escalation?'Leadership':null,title:'Discuss salary with Sophie',subject:'Budget review · Alex Sharma',body:'The original €4,400 base is €123 below the 2027 HSM threshold. '+(escalation?'This needs leadership approval. ':'')+'Could you approve '+split(p)+'? Please check market rate and our internal band.',
-      reply:escalation?'Finance escalated the proposal. Leadership confirms the fictional revised budget after the market and internal salary band check. Approved: '+split(p)+'.':'I checked the role against the market and our pay band. I approve '+split(p)+'.',
-      by:escalation?'Leadership · approval':'Sophie · approval',law:'BuWav 2022 art. 2.1: Compare base pay. Internal budget approval is separate.',patch:{pay:id,salaryApproved:id,market:true,band:true,plan:null,late:false,escalated:false},button:'Discuss relocation budget'})
+     const p=PAY[id]
+     return d(id,label,{title:'Discuss salary with Sophie',subject:'Budget review · Alex Sharma',body:'The original €4,400 base is €123 below the 2027 HSM threshold. Could you approve '+split(p)+'? Please check market rate and our internal band.',
+      reply:'I checked the role against the market and our pay band. I approve '+split(p)+'.',
+      by:'Sophie · approval',law:'BuWav 2022 art. 2.1: Compare base pay. Internal budget approval is separate.',patch:{pay:id,salaryApproved:id,market:true,band:true,plan:null,late:false,escalated:false},button:'Discuss relocation budget'})
     }
-    say('Sophie · Finance',line+' We need to settle the salary within the legal requirements and our budget.',[
-     ask('T06-A','Request €4,600 base'),ask('T06-B','Negotiate €4,800 base'),
+    say('Sophie · Finance',f.dob==='salary'?'Good, the date is clear now. Which amount do we put in the offer?':line,[
+     ask('T06-A','Request €4,600 base'),['Request €6,168 base',()=>this.ageTalk(),'T06-B'],
      d('T06-C','Keep €4,400 and hold the offer',{body:'Keep the original base and pause the offer.',by:'Sophie',reply:'The offer is on hold. We cannot proceed on this HSM route at that salary.',law:'The proposed base is €123 below the 2027 criterion. Holding the offer is appropriate until a compliant budget is approved.',patch:{salaryApproved:null,pay:null,market:false,plan:null,pause:'Budget unresolved. The offer is on hold.'},button:'Review next steps'})
     ]);this.offerChoices([['',null,'T06-A'],['',null,'T06-B'],['',null,'T06-C']]);break
    }
@@ -1322,7 +1327,7 @@ class Office extends Phaser.Scene{
    case 'CH01-09':{
     if(!audit(f).clear)return reopen()
     say('HR Desk · Final offer review',summary(f),[
-     d('T11-A','Request final sign-off from Daniel',{direct:true,to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+(f.pay==='T06-B'?'The higher package is cleared. ':'The applicable salary requirement is covered. ')+'I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare the offer for Alex'}),
+     d('T11-A','Request final sign-off from Daniel',{direct:true,to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+'The applicable salary requirement is covered. I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare the offer for Alex'}),
      ['Reopen a check',reopen]
     ]);break
    }
@@ -1444,7 +1449,7 @@ class Office extends Phaser.Scene{
   const berlin=f.log.find(e=>e.id.startsWith('BERLIN-'));
    if(berlin){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Berlin remote-work request';const detail=document.createElement('p');detail.textContent=berlin.label+' · '+berlin.result;row.append(title,detail);results.append(row)}
    const dob=f.log.filter(e=>e.id.startsWith('DOB-'));
-   if(f.dob){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Alex’s date of birth';const detail=document.createElement('p');detail.textContent=(f.dob==='early'?'You spotted the mismatch in the documents':'The mismatch surfaced when the draft application came back')+' · '+dob[dob.length-1].result;row.append(title,detail);results.append(row)}
+   if(f.dob){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Alex’s date of birth';const detail=document.createElement('p');detail.textContent=(f.dob==='early'?'You spotted the mismatch in the documents':f.dob==='salary'?'Sophie spotted the mismatch when you asked for €6,168':'The mismatch surfaced when the draft application came back')+' · '+dob[dob.length-1].result;row.append(title,detail);results.append(row)}
    dashboard.append(results);
   if(f.signed){
    const guide=document.createElement('details');guide.className='progress-learning law-guide';
