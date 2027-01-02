@@ -13,6 +13,7 @@ Reviewed 18 December 2026; source: Dutch-HR-Playground-2027-v32.html; fixes port
 - Corrected the Berlin responses and distinguished policy, pending cross-border checks and unverified start. Included Berlin in decision results.
 - Avoided reference to the discrepant English IND news page (listed €4,323 when checked); retained the official Gazette, Dutch IND and correct English IND business newsletter.
 - Alex's date of birth is 22 January 1999 (age 27), so only the 2027 under-30 criterion applies in Chapter 1.
+- Deliberate trap, do not correct: Alex's CV says 22 January 1997 (age 29) while the residence card says 1999. Players can query it from the documents. In the salary talk, asking for €6,168 makes Sophie compare the dates. If they miss both, the draft application comes back in the application plan step. The state is `f.dob` in `js/game.js`.
 - Fixed the six-month contract housing-request loop: Finance can approve prioritising temporary housing within existing budget, then return to final review.
 - Updated task navigation after the relocation hand-off and Berlin event.
 - Recorded approved-after-review outcomes, removed positive reward for risky decisions, and defaulted unrecognised classifications to pending.
