@@ -505,6 +505,31 @@ function summary(f){
   ['Move','€2,000 approved · '+moveText(f)+' · Tax separate']
  ]
 }
+// Progress is kept in this browser only. Raise SAVE_VERSION when older saves no longer fit the story.
+const SAVE_KEY='dutch-hr-playground:save',SAVE_VERSION=1
+// Returns a usable save, or null when it is missing, damaged or from another version.
+function readSave(text){
+ let s
+ try{s=JSON.parse(text)}catch{return null}
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+ const strings=(x,keys)=>obj(x)&&keys.every(k=>typeof x[k]==='string')
+ const known=(x,table)=>x==null||typeof x==='string'&&Object.hasOwn(table,x)
+ if(!obj(s)||s.version!==SAVE_VERSION||s.id==null||!known(s.id,CHAPTER.scenes)||!obj(s.f))return null
+ const f=s.f
+ const sound=['history','log','mail','fixes','modulesSeen'].every(k=>Array.isArray(f[k]))&&
+  f.log.every(e=>strings(e,['id','scene','label','result','reply']))&&
+  f.mail.every(m=>strings(m,['to','subject','body','response']))&&
+  obj(f.advised)&&Number.isFinite(f.coins)&&f.coins>=0&&
+  known(f.contract,TERMS)&&known(f.pay,PAY)&&(!f.salaryApproved||f.salaryApproved===f.pay)&&
+  known(f.pending,routes)&&[undefined,'meeting','search','return','done'].includes(f.berlinQuest)
+ if(!sound||(s.id==='CH01-11'||f.signed)&&!(f.signed&&audit(f).clear))return null
+ return {id:s.id,f}
+}
+// Storage can be blocked or full. The game then simply plays without saving.
+const store={
+ load(){try{return readSave(localStorage.getItem(SAVE_KEY))}catch{return null}},
+ save(id,f){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:SAVE_VERSION,id,f}))}catch{}}
+}
 // Original one-shot Foley and instrument voices, rendered locally.
 let audio,output,on=true,lastFoot=-1
 const samples=new Map(),active=new Map()
@@ -734,7 +759,13 @@ class Office extends Phaser.Scene{
   $('#advance').onclick=()=>{
    if(this.busy)return
    effect('click')
-   this.fade(()=>this.reset())
+   this.fade(()=>this.saved?this.resume():this.reset())
+  }
+  $('#restart').onclick=()=>{
+   if(this.busy)return
+   effect('click')
+   this.confirmReset(()=>{$('section').hidden=$('#modal-shade').hidden=true;$('#restart').focus()})
+   $('#modal-progress').textContent='Chapter 01 · The Job Offer'
   }
   document.fonts.ready.then(()=>this.layout())
   this.resizeObserver=new ResizeObserver(()=>this.layout())
@@ -744,6 +775,9 @@ class Office extends Phaser.Scene{
  }
  story(){
   this.intro=0;this.modal=true;this.busy=false;this.started=this.time.now
+  this.saved=store.load()
+  $('#advance').textContent=this.saved?'Continue Chapter One':'Start Chapter One'
+  $('#restart').hidden=!this.saved
   $('article').hidden=false;$('#tools').hidden=false
   this.film.visible=this.hero.visible=this.shadow.visible=false
   this.x=825;this.y=808
@@ -815,13 +849,33 @@ class Office extends Phaser.Scene{
   return -1
  }
  reset(){
+  this.begin('CH01-01',{history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}})
+  this.task();this.close()
+  effect('task')
+ }
+ // Reopen the saved case on the office map, or on the review when the chapter is over or on hold.
+ resume(){
+  try{
+   const {id,f}=this.saved
+   this.begin(id,f)
+   if(routes[f.pending]?.from===id)this.settle(f.pending)
+   this.task()
+   this.berlinEnvelope.setVisible(f.berlinQuest==='search')
+   if(['CH01-11','CH01-12','CH02-01'].includes(this.id))return this.page()
+   this.close();effect('task')
+  }catch(e){console.warn('Saved progress could not be opened; starting again.',e);this.reset()}
+ }
+ save(){if(this.f)store.save(this.id,this.f)}
+ confirmReset(back){
+  this.panel('Start over?','This clears your decisions, coins and emails from this playthrough. You can’t undo it.',[['Keep my progress',back],['Start over',()=>this.fade(()=>this.reset())]])
+ }
+ begin(id,f){
   this.finished=false;this.intro=-1;this.follow=true;this.panned=false
   $('article').hidden=true;$('#tools').hidden=false
   this.hero.visible=this.shadow.visible=true
   this.x=825;this.y=808;this.phase=0;this.flip=false;this.at=-1
   this.berlinEnvelope.setVisible(false);this.berlinPickupPending=false;
-  this.shownCoins=0;this.celebrated=false;this.f={history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}};this.id='CH01-01';this.task();this.close()
-  effect('task')
+  this.shownCoins=f.coins;this.celebrated=Boolean(f.signed);this.f=f;this.id=id
  }
  caseFile(){
   const el=$('#case');if(!el||!this.f)return
@@ -840,7 +894,7 @@ class Office extends Phaser.Scene{
   $('aside small').textContent=urgent?'⚡ Unexpected event':'Chapter One · The Job Offer';$('aside').classList.toggle('urgent',urgent);$('#stage').classList.toggle('event',urgent)
   $('#note').textContent=rooms[this.target][0]+' · '+(urgent?(bq==='search'?'Office manager':'Daniel'):this.id==='CH01-01'?'Hiring manager':s.character)
   this.labels.forEach((b,j)=>b.classList.toggle('target',this.target===j))
-  this.lastFrame=null;this.caseFile()
+  this.lastFrame=null;this.caseFile();this.save()
  }
  close(){
   this.caseFile();$('#cut').hidden=true;$('#modal-shade').hidden=true
@@ -878,6 +932,7 @@ class Office extends Phaser.Scene{
  }
 
  panel(name,line,choices=[],tools=[]){
+  this.save()
   this.modal=true;this.busy=false;$('#map').hidden=true
   const panel=$('section')
   // Reset scene-specific DOM before rendering a new modal.
@@ -1007,17 +1062,24 @@ class Office extends Phaser.Scene{
    if(this.id==='CH01-01')this.advance('T01');else this.page()
   })
  }
+ // Record a completed step in the case, without showing anything.
+ settle(id){
+  const f=this.f
+  delete f.pending
+  if(id==='T12-A'){f.signed=true;f.unlocked='CH02-01'}
+  if(!['T11-A','T12-A','T13'].includes(id))f.reviewed=f.offerSent=false
+  f.history.push(id);this.id=(['T10-A','T10-B'].includes(id)&&f.route&&f.conditional&&f.plan&&f.tax&&!f.misled)?'CH01-09':routes[id].to
+  if(['T06-A','T06-B'].includes(id)&&!f.berlinQuest){f.berlinQuest='meeting';return true}
+ }
  advance(id){
   const route=routes[id],f=this.f
   if(!route||route.from!==this.id||this.finished)return
   if(['T11-A','T12-A'].includes(id)&&(!audit(f).clear||id==='T12-A'&&(!f.reviewed||!f.offerSent)))return this.hold()
   if(id==='T13'&&!f.signed)return
-  if(id==='T12-A'){f.signed=true;f.unlocked='CH02-01'}
-  if(!['T11-A','T12-A','T13'].includes(id))f.reviewed=f.offerSent=false
   $('section').querySelectorAll('.choice-instruction, .manager-brief').forEach(node=>node.remove());
-  const previousModule=moduleOf(this.id);f.history.push(id);this.id=(['T10-A','T10-B'].includes(id)&&f.route&&f.conditional&&f.plan&&f.tax&&!f.misled)?'CH01-09':route.to
-  if(['T06-A','T06-B'].includes(id)&&!f.berlinQuest){
-   f.berlinQuest='meeting';this.task();
+  const previousModule=moduleOf(this.id)
+  if(this.settle(id)){
+   this.task();
    return this.panel('Incoming call · Daniel','Can you come to the meeting room? There is something I forgot to mention about Alex’s start date.',[['Go to Meeting Room',()=>{this.close();this.go(1)}]])
   }
   if(['CH01-11','CH02-01','CH01-12'].includes(this.id))return this.page()
@@ -1099,6 +1161,8 @@ class Office extends Phaser.Scene{
      else if(result==='Correct'||resolved==='Approved after review')effect('success')
      if(id==='T12-A')return this.advance(id)
      if(id==='T11-A')return this.advance(id)
+     // The step is taken on Continue. Remember it, so a refresh here neither repeats nor loses the decision.
+     f.pending=result==='Incorrect'||spec.then?null:id
      const follow=()=>result==='Incorrect'?(spec.back?spec.back():this.contract(true)):(spec.then?spec.then():this.advance(id))
      const feedback=()=>{const bad=result==='Incorrect',risk=result==='Risk',good=result==='Correct'||resolved==='Approved after review';const title=bad?'Needs correction':risk?'Risk identified':good?'Good decision':'Follow-up required';this.panel(title,reply+(law?'\n\nWhy this matters\n'+law:'')+(to?'\nMessage sent in the simulation.':''),[[button||'Continue',follow]],law?[['⚖ Legal Advisor',()=>this.advisor(feedback,spec.keys)]]:[]);$('section').classList.add(bad?'feedback-bad':risk?'feedback-risk':good?'feedback-good':'feedback-risk');this.badge(delta);if(['T04-D','T04-E','T04-F'].includes(id)&&bad){const section=$('section'),content=$('header span');section.classList.add('legal-email');$('header b').textContent='Legal Team · Email';this.badge(delta);content.replaceChildren();const email=document.createElement('div');email.className='legal-letter';const issues=id==='T04-E'?[['Probation period','For a 12-month fixed-term contract, the default statutory maximum probation is one month. A two-month clause is not permitted without a valid statutory exception.','7:652']]:id==='T04-F'?[['Annual leave','For 40 working hours per week, the statutory minimum is 160 hours (20 eight-hour days) per full year, prorated for shorter employment. Eighteen days is insufficient.','7:634']]:[['Probation period','A six-month fixed-term contract cannot contain a probation clause.','7:652'],['Annual leave','For a 40-hour workweek, 18 annual days is below the statutory minimum of 160 hours (20 eight-hour days) per full year.','7:634']];
       const meta=document.createElement('div');meta.className='legal-meta';for(const [k,v] of [['From','Legal & Compliance Team'],['To','HR Operations'],['Subject','Action required: Alex Sharma — employment conditions']]){const r=document.createElement('div'),key=document.createElement('b'),value=document.createElement('span');key.textContent=k;value.textContent=v;r.append(key,value);meta.append(r)}email.append(meta);
@@ -1324,7 +1388,7 @@ class Office extends Phaser.Scene{
     this.review();break
    case 'CH02-01':
     this.finished=true
-    this.panel('Next chapter: Relocation','Chapter 02 — Relocation is coming soon. Alex’s next steps include the Dutch HSM application, work authorisation, relocation and the expat scheme eligibility review. Want more? If there is enough interest, Season 2 could explore deeper Dutch employment law cases with more complex decisions and consequences.',[['Case Review',()=>this.review()],['Play again',()=>this.fade(()=>this.reset())]])
+    this.panel('Next chapter: Relocation','Chapter 02 — Relocation is coming soon. Alex’s next steps include the Dutch HSM application, work authorisation, relocation and the expat scheme eligibility review. Want more? If there is enough interest, Season 2 could explore deeper Dutch employment law cases with more complex decisions and consequences.',[['Case Review',()=>this.review()],['Play again',()=>this.confirmReset(()=>this.page())]])
   }
  }
  review(){
@@ -1361,7 +1425,7 @@ class Office extends Phaser.Scene{
   this.panel('Case Review · Job Offer',lines,[
    ...(f.log.length?[['Decision history',()=>log(0)]]:[]),
    f.signed?['Chapter 02 · Coming soon',()=>this.panel('Chapter 02 · Coming soon','Relocation is planned for a future update. Chapter 01 is complete.',[['Back to chapter results',()=>this.review()]])]:['Resume talks',()=>this.page()]
-  ],[['Emails & files',()=>this.library(back)],['Play again',()=>this.fade(()=>this.reset())]])
+  ],[['Emails & files',()=>this.library(back)],['Play again',()=>this.confirmReset(back)]])
   // Chapter completion dashboard: visible progress, not a long plain-text report.
   const body=$('header span');body.replaceChildren();
   const dashboard=document.createElement('div');dashboard.className='chapter-dashboard';
