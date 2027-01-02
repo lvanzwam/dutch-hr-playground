@@ -785,11 +785,14 @@ class Office extends Phaser.Scene{
  }
  frame(snap=false,dt=16){
   const c=this.cameras.main,w=this.w,h=this.h,film=this.film.visible
-  const story=this.intro>=0
+  const story=this.intro>=0,shot=this.shot
   const progress=1-Math.exp(-(this.time.now-this.started)/6400)
   this.z=Math.max(w/W,h/H)*(story?1.06+.05*progress:film?1+.045*progress:1)
+  if(shot)this.z=Math.max(w/W,h/H)*(shot[2]+.06*progress)
   const half=w/(2*this.z),hy=h/(2*this.z)
-  if(story||film){
+  if(shot){
+   this.cx=shot[0]+progress*30;this.cy=shot[1]
+  }else if(story||film){
    this.cx=film?(portrait()?1065:926):half+progress*38
    this.cy=film?370:455
   }else if(this.follow){
@@ -841,8 +844,54 @@ class Office extends Phaser.Scene{
  }
  reset(){
   this.begin('CH01-01',{history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}})
-  this.task();this.close()
-  effect('task')
+  this.opening()
+ }
+ // Two short story frames before Daniel: the morning, then his message.
+ opening(n=0){
+  const el=$('#tale'),message=n===1
+  this.task();$('#map').hidden=true;$('section').hidden=true;$('#modal-shade').hidden=true
+  this.modal=true;this.busy=false;this.started=this.time.now
+  this.shot=message?[500,330,1.5]:[300,470,1.06]
+  ;[this.x,this.y]=rooms[0].slice(3);this.flip=true
+  el.hidden=false;el.className=message?'message':''
+  $('#tale-note').hidden=!message
+  $('#tale-text').textContent=message?'Your coffee is still hot when your phone buzzes.':'Monday morning in Amsterdam. You are starting your new HR job.'
+  const next=$('#tale-next')
+  next.textContent=message?'I’m on my way':'Continue'
+  next.onclick=()=>{
+   if(this.busy)return
+   effect('click')
+   if(!message)return this.fade(()=>this.opening(1))
+   this.fade(()=>{
+    el.hidden=true;this.shot=null
+    this.at=1;[this.x,this.y]=rooms[1].slice(3);this.started=this.time.now;this.film.visible=true
+    this.settle('T01');this.task();this.page()
+   })
+  }
+  effect(message?'surprise':'task',message?.5:0)
+ }
+ // Someone speaks: a low card, so their face stays visible. Tools appear only when the scene gives them.
+ talk(name,role,line,choices,links=[]){
+  const going=$('section').classList.contains('talk')&&!$('section').hidden
+  this.panel(name,line,choices,links)
+  const el=$('section');el.classList.add('talk');el.classList.toggle('going',going);$('#modal-shade').hidden=true
+  $('#modal-progress').textContent=role
+ }
+ // The player asks; Daniel answers. The folder comes last, and with it Files and Office.
+ daniel(asked=[],line='There you are! I found our engineer. Alex Sharma: six years of experience, and exactly the skills my team needs.'){
+  const say=(text,choices)=>this.talk('Daniel','Head of Engineering',text,choices)
+  const questions=[
+   ['Where is he now?','In Berlin. He works there, and he is happy to move to Amsterdam.'],
+   ['When do you need him?','As soon as possible. The product launch is close, and we are one engineer short.'],
+   ['What did you promise him?','Finance has approved the salary. And I mentioned the 30% ruling, the tax benefit for people who move here.']
+  ]
+  const left=questions.filter((q,i)=>!asked.includes(i))
+  if(left.length)return say(line,left.map(q=>[q[0],()=>this.daniel([...asked,questions.indexOf(q)],q[1])]))
+  const folder=text=>()=>say(text,[['Take the folder',()=>{effect('paper');this.advance('T02-A')},'T02-A']])
+  say(line+'\n\nSo, can we send him the offer today?',[
+   ['Let me check his documents first.',folder('Fair enough. Everything I have on Alex is in this folder. Have a look, I’ll wait here.')],
+   ['Today? I’ve only just heard his name!',folder('Ha, true. Then meet him on paper first. Everything I have on Alex is in this folder. I’ll wait here.')]
+  ])
  }
  // Reopen the saved case on the office map, or on the review when the chapter is over or on hold.
  resume(){
@@ -850,7 +899,12 @@ class Office extends Phaser.Scene{
    const {id,f}=this.saved
    this.begin(id,f)
    if(routes[f.pending]?.from===id)this.settle(f.pending)
+   if(this.id==='CH01-01')return this.opening()
    this.task()
+   if(this.id==='CH01-02'){
+    this.at=1;[this.x,this.y]=rooms[1].slice(3);this.started=this.time.now;this.film.visible=true
+    return this.page()
+   }
    this.berlinEnvelope.setVisible(f.berlinQuest==='search')
    if(['CH01-11','CH01-12','CH02-01'].includes(this.id))return this.page()
    this.close();effect('task')
@@ -861,7 +915,7 @@ class Office extends Phaser.Scene{
   this.panel('Start over?','This clears your decisions, coins and emails from this playthrough. You can’t undo it.',[['Keep my progress',back],['Start over',()=>this.fade(()=>this.reset())]])
  }
  begin(id,f){
-  this.finished=false;this.intro=-1;this.follow=true;this.panned=false
+  this.finished=false;this.intro=-1;this.shot=null;$('#tale').hidden=true;this.follow=true;this.panned=false
   $('article').hidden=true;$('#tools').hidden=false
   this.hero.visible=this.shadow.visible=true
   this.x=825;this.y=808;this.phase=0;this.flip=false;this.at=-1
@@ -931,7 +985,7 @@ class Office extends Phaser.Scene{
   panel.querySelectorAll('.choice-instruction, .manager-brief, .scenario-law-sources').forEach(node=>node.remove());
   // Every modal owns its own content; never reuse contract-choice DOM across rooms.
   $('footer').replaceChildren(); $('footer').classList.remove('offer-select');
-  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Remote start)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
+  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Remote start)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results','talk','going');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
   $('header b').textContent=name
   const body=$('header span')
   panel.classList.toggle('offer',Array.isArray(line));panel.classList.toggle('review',name.startsWith('Case Review'));panel.classList.toggle('mail',name.startsWith('Email preview'));panel.classList.toggle('advice',name.startsWith('Legal Advisor'))
@@ -1310,35 +1364,29 @@ class Office extends Phaser.Scene{
    const options=[['T11-B','Reopen contract & leave',{contract:null,approver:null}],['T11-C','Request new pay approval',{salaryApproved:null,market:false,plan:null}],['T11-D','Revisit work permission',{route:false,conditional:false,plan:null}],['T11-E','Clarify tax expectations',{tax:null}]]
    this.panel('Daniel · Outstanding items',this.checks(),options.map(([id,label,patch])=>d(id,label,{body:label+' before issuing the offer?',by:'Daniel',reply:'I’ll hold the offer until we review the revised terms.',patch,back:reopen})),[['Back',again]])
   }
-  const i=moduleOf(s)
-  if(i>=0&&!f.modulesSeen.includes(i)){
-   const m=modules[i];f.modulesSeen.push(i)
-   const start=()=>this.page()
-   this.panel(m.room,['Review the proposed offer and agree conditions with Daniel.','Discuss the proposed compensation and budget with Sophie.','Review Alex’s documents and prepare the final offer.'][i],[['Start case',start]])
-   $('section').classList.add('learning-intro');return
-  }
   switch(s){
-   case 'CH01-02':{
-    const splitAt=line.indexOf(" He's")
-    say('Daniel · Head of Engineering',line.slice(0,splitAt),[['Tell me about the move',()=>{
-     effect('surprise')
-     say('Daniel',line.slice(splitAt+1),[['Review the candidate profile',()=>this.advance('T02-A'),'T02-A'],['Back',again]],this.links(again))
-    }]])
-    break
-   }
+   case 'CH01-02':this.daniel();break
    case 'CH01-03A':{
     const cv=()=>{effect('paper');say('Alex Sharma · CV',profile,[['Next · Residence card',card]],[...this.queryTool(cv),...this.links(again,['work'])])}
     const card=()=>{effect('paper');say('Candidate residence card',permit,[['Next · Proposed offer',offer],['Back · CV',cv]],[...this.queryTool(card),...this.links(again,['work'])])}
     const offer=()=>{effect('paper');say('Proposed job offer',original,[['Add candidate details to HR file',()=>{this.f.profile=true;this.advance('T03-A')},'T03-A'],['Back · Residence card',card]])}
-    cv();break
+    if(f.folder){cv();break}
+    say('Alex’s folder','Three documents: his CV, his residence card and the offer Daniel wants to send.\n\nThe folder is yours now. Files opens it again at any time. Office takes you out to the office map.',[['Open the folder',()=>{f.folder=true;cv()}]])
+    $('#modal-progress').textContent='Chapter 01 · The Job Offer'
+    break
    }
    case 'CH01-04':this.contract(this.at===1);break
-   case 'CH01-03B':
-    effect('paper')
-    say('Sophie · Salary review','Here is our approved compensation package. Which amount should we use to assess Alex’s salary eligibility?',[
-     d('T05-A','Assess the €4,400 base salary',{body:'Compare only the base salary.',reply:calc,law:'BuWav 2022 art. 2.1: Holiday allowance is excluded. Salary is €123 below the criterion.',patch:{calculated:true},button:'Discuss salary options'}),
-     d('T05-B','Use €4,752 including holiday allowance',{body:'Record the combined amount as qualifying salary.',reply:'Payroll returned the comparison. The €352 holiday allowance cannot count.',law:'BuWav 2022 art. 2.1: Compare the base salary only.',patch:{calculated:false},button:'Correct the comparison'})
-    ]);const doc=document.createElement('div');doc.className='job-offer-paper';doc.innerHTML='<small>FINANCE · INTERNAL DRAFT</small><h2>Compensation proposal</h2><p>Alex Sharma · Software Engineer</p><dl><div><dt>Gross monthly base</dt><dd>€4,400</dd></div><div><dt>Holiday allowance (8%)</dt><dd>€352</dd></div><div><dt>Monthly equivalent</dt><dd>€4,752</dd></div></dl>';$('header span').append(doc);break
+   case 'CH01-03B':{
+    const sophie='Finance'
+    if(!f.minimum){
+     this.talk('Sophie',sophie,'Hi! Daniel said you would drop by about Alex. I approved €4,400 a month for him. Is something wrong with it?',[['He needs a Dutch permit, and it has a minimum salary.',()=>{f.minimum=true;effect('paper');this.page()}]]);break
+    }
+    this.talk('Sophie',sophie,'Right, the permit. In his case the minimum is €4,523 a month. Which amount do we compare with it?',[
+     d('T05-A','€4,400, the base salary only',{body:'Compare only the base salary.',reply:'Sophie: So only the €4,400 counts. That is €123 a month below the minimum of €4,523. We have a problem.',law:'BuWav 2022 art. 2.1: Holiday allowance is excluded. Salary is €123 below the criterion.',patch:{calculated:true},button:'Discuss salary options'}),
+     d('T05-B','€4,752, with the holiday allowance',{body:'Record the combined amount as qualifying salary.',reply:'Sophie: Payroll sent it back. The €352 holiday allowance does not count towards the minimum.',law:'BuWav 2022 art. 2.1: Compare the base salary only.',patch:{calculated:false},button:'Correct the comparison'})
+    ],this.links(again))
+    const doc=document.createElement('div');doc.className='pay-slip';doc.innerHTML='<dl><div><dt>Base salary, gross per month</dt><dd>€4,400</dd></div><div><dt>Holiday allowance (8%)</dt><dd>€352</dd></div><div class="minimum"><dt>Minimum for the permit</dt><dd>€4,523</dd></div></dl>';$('header span').append(doc);break
+   }
    case 'CH01-05':{
     const ask=(id,label)=>{
      const p=PAY[id]

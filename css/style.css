@@ -394,3 +394,41 @@ footer.offer-select button.proposal-card:disabled{opacity:.6;cursor:not-allowed}
 .age-docs mark{background:#ffd257;color:#332313;font-weight:700;border-radius:5px;padding:2px 7px;box-shadow:0 0 0 2px #c9771b}
 section[data-scene="CH01-05"] header{flex:none}
 .age-docs mark{white-space:nowrap;font-size:14px}
+
+/* Story opening and face-to-face talks */
+#tale{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(var(--top) + 52px) var(--right) 0 var(--left);background:linear-gradient(#1a120800 45%,#1a1208d9 82%);color:#fff6e2}
+#tale-card{width:min(100%,620px);margin-top:auto;padding:0 10px calc(var(--bottom) + 18px);text-align:center}
+#tale-text{font-size:clamp(20px,5.4vw,26px);line-height:1.35;font-weight:550;margin:0 0 20px;text-wrap:balance;text-shadow:0 1px 8px #1a1208}
+#tale-next{width:100%;max-width:380px;min-height:52px;border:1px solid #fff1d2;border-radius:26px;background:#ffdfab;color:#2d2b20;font-weight:650;font-size:17px}
+#tale-note{width:min(100%,400px);padding:14px 16px;border-radius:18px;background:#fffaf0;color:#332313;box-shadow:0 10px 30px #1a120880;animation:note-in .5s cubic-bezier(.2,.8,.3,1) .5s both}
+#tale-note b{display:block;border:0;padding:0;font-size:14px;font-weight:700;color:#7a4b24;white-space:normal}
+#tale-note p{font-size:17px;line-height:1.4;margin:4px 0 0}
+@keyframes note-in{from{opacity:0;transform:translateY(-24px)}}
+section.centered.talk{top:auto;bottom:var(--bottom);translate:-50% 0;max-height:calc(100% - 28px);box-shadow:0 8px 30px #260f0980}
+section.centered.talk header b{padding-bottom:0}
+section.centered.talk header{display:block}
+section.centered.talk #modal-progress{order:1;margin:0 0 10px;padding:0 0 9px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:550}
+section.centered.talk header{order:2;display:contents}
+section.centered.talk header b{order:0}
+section.centered.talk header span{order:2;font-size:clamp(17px,2.2vh,19px);line-height:1.4}
+section.centered.talk footer{order:3}
+section.centered.talk #links{order:4}
+section.talk.going{animation:none}
+section.talk.going header span{animation:talk-in .3s ease-out}
+@keyframes talk-in{from{opacity:0}}
+.pay-slip{margin-top:12px;padding:4px 14px;background:#fffefa;border:1px solid #d5ccbd;border-radius:10px;font-size:15px;color:#24313c}
+.pay-slip dl,.pay-slip dd{margin:0}
+.pay-slip dl>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #e3ddd0}
+.pay-slip dd{font-weight:700;font-variant-numeric:tabular-nums}
+.pay-slip dl>.minimum{margin:0 -14px -4px;padding:8px 14px;border:0;border-radius:0 0 9px 9px;background:#e3efe6;color:#1f4a38;font-weight:650}
+@media(max-height:500px){
+ section.centered.talk{padding:8px 12px;max-height:calc(100% - 12px);bottom:6px}
+ section.centered.talk header b{font-size:18px}
+ section.centered.talk #modal-progress{margin:0 0 5px;padding:0 0 4px;font-size:13px}
+ section.centered.talk header span{font-size:15px;line-height:1.3}
+ section.centered.talk footer{grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+ section.centered.talk #links{margin-top:7px}section.centered.talk #links button{min-height:36px;padding:4px 8px}
+ .pay-slip{margin-top:7px;padding:0;overflow:hidden}
+ .pay-slip dl{display:grid;grid-template-columns:repeat(3,1fr)}
+ .pay-slip dl>div,.pay-slip dl>.minimum{display:block;margin:0;padding:5px 10px;border:0;border-radius:0;font-size:13px}
+}
