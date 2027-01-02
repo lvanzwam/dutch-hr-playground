@@ -427,7 +427,7 @@ const laws={
  pay:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a), (5)','waartoe niet wordt gerekend de door de werkgever te betalen vakantiebijslag','For this highly skilled migrant (HSM) application, exclude holiday allowance. Check the market rate independently. The internal pay band is company policy. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
  work:['Wet arbeid vreemdelingen · art. 2(1)','Het is een werkgever verboden een vreemdeling in Nederland arbeid te laten verrichten zonder tewerkstellingsvergunning','The general prohibition has exceptions. The German card alone does not authorise this Dutch job. Check the Dutch HSM route, the decision and any work endorsement or conditions before the start.','https://wetten.overheid.nl/BWBR0007149/#ParagraafII_Artikel2'],
  age:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a)','indien hij de leeftijd van dertig jaar niet heeft bereikt','For a first application, age on the filing date decides the category. Alex is 27 (born 22 January 1999), so the under-30 criterion applies. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
- tax:['Wet LB 1964 · art. 31a(8)–(9) · Belastingplan 2025, art. X(D)(2)','In het achtste en negende lid wordt «30%» telkens vervangen door «27%».','For a new participant in 2027, 27% is a maximum tax-free allowance, not a tax rate. Verify recruitment abroad, the taxable salary floor and residence over 150 km from the border for more than 16 of the 24 months before the first Dutch workday. Employer and employee apply jointly.','https://zoek.officielebekendmakingen.nl/stb-2024-434.html']
+ tax:['Wet LB 1964 · art. 31a(8)–(9) · Belastingplan 2025, art. X(D)(2)','In het achtste en negende lid wordt «30%» telkens vervangen door «27%».','For a new participant in 2027, 27% is a maximum tax-free allowance, not a tax rate. Verify recruitment abroad, the 2027 taxable salary norm (more than €53,887 a year, or €40,961 if under 30 with a qualifying master’s degree) and residence over 150 km from the border for more than 16 of the 24 months before the first Dutch workday. Employer and employee apply jointly.','https://zoek.officielebekendmakingen.nl/stb-2024-434.html']
 }
 const topics={'01':['terms'],'02':['terms','tax'],'03A':['work','age'],'04':['terms','leave'],'03B':['pay'],'05':['pay','age'],'03C':['work'],'06':['age','pay'],'07':['tax'],'08':['tax'],'09':['terms','leave','pay','work','tax'],'10':['terms','pay','work','tax'],'12':['pay']}
 const references={
@@ -436,7 +436,7 @@ const references={
  work:[['IND · permission','https://ind.nl/en/residence-permits/work/highly-skilled-migrant']],
  terms:[['Rijksoverheid','https://www.rijksoverheid.nl/themas/werk/ontslag/vraag-en-antwoord/arbeidsovereenkomst-en-cao/hoelang-duurt-een-proeftijd']],
  leave:[['Business.gov.nl','https://business.gov.nl/staff/terms-of-employment/holiday-entitlement-for-employees/']],
- tax:[['Belastingdienst','https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/ik-kom-in-nederland-werken-30-procent-regeling-aanvragen']]
+ tax:[['Business.gov.nl · 27% from 2027','https://business.gov.nl/amendments/30-percent-ruling-compensation-down-to-27-percent/'],['2027 salary norm','https://zoek.officielebekendmakingen.nl/stcrt-2026-43889.html'],['Belastingdienst · how to apply (still shows 30%)','https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/ik-kom-in-nederland-werken-30-procent-regeling-aanvragen']]
 }
 const routes=CHAPTER.choices
 const modules=[
@@ -1103,7 +1103,7 @@ class Office extends Phaser.Scene{
    const k=keys[n],[title,quote,note,url]=laws[k]
    this.panel('Legal Advisor · '+(n+1)+' / '+keys.length,title+'\n\n“'+quote+'”\n\n'+note,[['Return',back],...(keys.length>1?[['Next article',()=>show((n+1)%keys.length)]]:[])])
    const list=document.createElement('div');list.className='sources'
-   for(const [name,href] of [['Official text ↗',url],...references[k]]){
+   for(const [name,href] of url===laws.pay[3]?[...references[k],['Regulation text (may still show 2026 amounts) ↗',url]]:[['Official text ↗',url],...references[k]]){
     const link=document.createElement('a');link.textContent=name;link.href=href;link.rel='noopener noreferrer';link.target='_blank';list.append(link)
    }
    $('header span').append(list)
@@ -1174,9 +1174,9 @@ class Office extends Phaser.Scene{
       const entries=[];
       if(/7:652|probation|trial period/i.test(law))entries.push(['Dutch Civil Code — probation period (Article 7:652)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=652']);
       if(/7:634|annual leave|four weeks|160 hours/i.test(law))entries.push(['Dutch Civil Code — paid annual leave (Article 7:634)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=634']);
-      if(/BuWav|salary|holiday allowance/i.test(law)&&!/expat scheme/i.test(law))entries.push(['Highly skilled migrant salary rules — official regulation',laws.pay[3]]);
+      if(/BuWav|salary|holiday allowance/i.test(law)&&!/expat scheme/i.test(law))entries.push(['Highly skilled migrant salary amounts for 2027 — official schedule',gazette],['Highly skilled migrant salary rules — official regulation (may still show 2026 amounts)',laws.pay[3]]);
       if(/work permission|authorisation|Wet arbeid/i.test(law))entries.push(['Dutch work authorisation rules — official law',laws.work[3]]);
-      if(/30%|27%|tax-free/i.test(law))entries.push(['Tax scheme — official guidance',references.tax[0][1]]);
+      if(/30%|27%|tax-free/i.test(law))entries.push(['Tax scheme — 27% from 2027, official guidance',references.tax[0][1]],['Tax scheme — 2027 salary norm, official schedule',references.tax[1][1]]);
       const unique=new Set();for(const [label,url] of entries){if(!url||unique.has(url))continue;unique.add(url);const a=document.createElement('a');a.textContent=label+' ↗';a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}
       if(unique.size)$('header span').append(sources);
      }
@@ -1198,7 +1198,7 @@ class Office extends Phaser.Scene{
  }
  berlinResolution(){
   const f=this.f;
-  const law='Alex comes to the Netherlands as a highly skilled migrant (HSM). The HSM permit covers work in the Netherlands for the Dutch sponsor.\nRemote work from Germany and the HSM route don’t combine: he cannot start working for the Dutch company before the Dutch permit is granted.\nOrder: Dutch HSM permit first, then the start in Amsterdam.\nThe expat scheme (27% from 2027) is prepared at the same time and applied for within 4 months of his first workday. It is a tax benefit, not a condition for the permit.'
+  const law='Alex comes to the Netherlands as a highly skilled migrant (HSM). The HSM permit covers work in the Netherlands for the Dutch sponsor.\nWork done in Berlin raises German questions: does his German permit cover this job, and what do German payroll and social security require? Social security normally follows the country where you work.\nCompany policy in this case: Dutch HSM permit first, then the start in Amsterdam.\nThe expat scheme (27% from 2027) is prepared at the same time and applied for within 4 months of his first workday. It is a tax benefit, not a condition for the permit.'
   const respond=(title,body,classification,delta,label)=>{
    f.log.push({id:'BERLIN-'+classification,scene:this.id,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law,coins:delta});this.coin(delta)
    f.berlinQuest='done';this.task();
@@ -1206,9 +1206,9 @@ class Office extends Phaser.Scene{
    $('section').classList.add(classification==='Correct'?'feedback-good':classification==='Incorrect'?'feedback-bad':'feedback-risk')
   };
   this.panel('Daniel · Remote start while relocating','Did you find Alex’s letter? He asks if he can start remotely from Berlin next Monday while he waits for his Dutch permit. I already mentioned Monday to him. What should we do?',[
-   ['Decline remote work: the HSM permit is for work in the Netherlands',()=>respond('Good decision','Daniel: Right. Remote work from Berlin doesn’t fit the highly skilled migrant route. Alex relocates, we apply for his Dutch HSM permit first, and he starts in Amsterdam once it is granted. Payroll prepares the 30% ruling application for his first day. I’ll tell him today.','Correct',10,'Decline remote work: permit first, then start in Amsterdam')],
-   ['Check German payroll and social security first',()=>respond('Risk identified','Daniel: That would take weeks and misses the point. Alex is coming on the highly skilled migrant route, and that permit is for work in the Netherlands. Remote work from Berlin isn’t the route. He starts in Amsterdam once the permit is granted.','Risk',0,'Check German payroll and social security first')],
-   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I’ll confirm it then. Wait, Legal says no: Alex would be working for us without a Dutch permit, and remote work doesn’t combine with the highly skilled migrant route. I have to take back my promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
+   ['Decline the remote start: Alex begins in Amsterdam once the permit is granted',()=>respond('Good decision','Daniel: Right. Working from Berlin would raise German permit, payroll and social security questions we haven’t answered. Alex relocates, we apply for his Dutch HSM permit first, and he starts in Amsterdam once it is granted. Payroll prepares the 30% ruling application for his first day. I’ll tell him today.','Correct',10,'Decline remote work: permit first, then start in Amsterdam')],
+   ['Check German payroll and social security first',()=>respond('Good decision','Daniel: Good point. We don’t know yet whether his German permit covers this job, and work done in Berlin normally falls under German social security. We can’t settle that by Monday, so no remote start. He starts in Amsterdam once the Dutch permit is granted. I’ll tell him today.','Correct',10,'Check German payroll and social security first')],
+   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I’ll confirm it then. Wait, Legal says no: nobody has checked whether his German permit covers this job, or what German payroll and social security require. I have to take back my promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
   ]);
  }
  manager(){
@@ -1323,8 +1323,8 @@ class Office extends Phaser.Scene{
     ]);break
    }
    case 'CH01-07':{
-    const tax='Expat scheme (formerly the 30% ruling): part of the salary is paid tax-free to cover the costs of moving here.\nFrom 2027: maximum 27%, not 30%, and a higher salary norm.\nConditions: recruited from abroad, lived more than 150 km from the Dutch border for 16 of the last 24 months, salary meets the norm.\nEmployer and employee apply together to the Belastingdienst within 4 months of the first workday.\nIt is a tax benefit, not a condition for the work permit.\nNever promise net pay before the Belastingdienst decides.'
-    const explain='Thank you for checking before you sign a lease. The 30% ruling, now called the expat scheme, is not part of your offer, so please don’t count on it yet.\n\n• From 2027 the maximum is 27%, not 30%.\n• It is a tax facility. It is separate from your Dutch work permit and does not affect it.\n• You may qualify: you were recruited from abroad and lived more than 150 km from the Dutch border. Your salary must also meet the 2027 salary norm.\n• We apply together with you to the Belastingdienst within 4 months of your first working day. They decide within about 8 weeks, and the ruling lasts up to 5 years.\n\nPlease base your budget on your gross salary without the ruling. We will check your eligibility once your start date is confirmed.'
+    const tax='Expat scheme (formerly the 30% ruling): part of the salary is paid tax-free to cover the costs of moving here.\nFrom 2027: maximum 27%, not 30%, and a higher salary norm.\nConditions: recruited from abroad, lived more than 150 km from the Dutch border for more than 16 of the 24 months before the first Dutch workday, salary meets the norm.\n2027 salary norm: more than €53,887 a year, or more than €40,961 if under 30 with a qualifying master’s degree. The tax-free part does not count towards it.\nEmployer and employee apply together to the Belastingdienst within 4 months of the first workday.\nIt is a tax benefit, not a condition for the work permit.\nNever promise net pay before the Belastingdienst decides.'
+    const explain='Thank you for checking before you sign a lease. The 30% ruling, now called the expat scheme, is not part of your offer, so please don’t count on it yet.\n\n• From 2027 the maximum is 27%, not 30%.\n• It is a tax facility. It is separate from your Dutch work permit and does not affect it.\n• You may qualify: you were recruited from abroad and lived more than 150 km from the Dutch border. Your salary must also meet the 2027 norm: more than €53,887 a year, not counting the tax-free part. If you are under 30 with a qualifying master’s degree, it is €40,961.\n• We apply together with you to the Belastingdienst within 4 months of your first working day. They decide within about 8 weeks, and the ruling lasts up to 5 years.\n\nPlease base your budget on your gross salary without the ruling. We will check your eligibility once your start date is confirmed.'
     const ask='Hi,\n\nDaniel mentioned the 30% ruling in our interview. I have already worked out my net salary with it and started looking at apartments in Amsterdam.\n\nCan you confirm I will get the 30%? And do I need it for my work permit?\n\nThanks,\nAlex'
     say('Inbox · Email from Alex Sharma',f.misled?'Subject · Re: The 30% ruling\n\nHi,\n\nPayroll says the rules changed in 2027 and nothing is guaranteed. I was relying on your 30% for my rent. What can I actually count on?\n\nAlex':'Subject · The 30% ruling: can I count on it?\n\n'+ask,[
      d('T09-A','Explain how the ruling works, without promising it',{to:'Alex',subject:'Re: The 30% ruling',body:(f.misled?'I need to correct my earlier message. ':'')+explain,reply:'Alex: Thanks, that’s really clear. I’ll budget on my gross salary and send you my address history from the last two years so you can check the 150 km condition.',law:tax,patch:{tax:'T09-A',misled:false},button:'Continue'}),
@@ -1484,7 +1484,7 @@ class Office extends Phaser.Scene{
     const item=document.createElement('div');item.className='law-guide-item';
     const title=document.createElement('strong');title.textContent=name;
     const desc=document.createElement('p');desc.textContent=explain;
-    const link=document.createElement('a');link.href=laws[key][3];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read the official legal rule ↗';
+    const link=document.createElement('a');link.href=key==='pay'||key==='age'?gazette:laws[key][3];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read the official legal rule ↗';
     item.append(title,desc,link);guide.append(item);
    }
    dashboard.append(guide);

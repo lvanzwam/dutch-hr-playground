@@ -6,8 +6,8 @@ Reviewed 18 December 2026; source: Dutch-HR-Playground-2027-v32.html; fixes port
 - BW 7:634: 160 statutory hours per full year for a 40-hour week; 20 days for a five-day schedule, prorated for partial years.
 - 2027 standard HSM under 30: €4,523 gross monthly excluding holiday allowance; 30+: €6,168; reduced criterion €3,241 if applicable. €4,400 is €123 below the under-30 criterion. Market rate and sponsor requirements remain separate.
 - A regular German work residence permit does not by itself establish Dutch work authorisation. An actual Dutch application and permission remain open; the offer is conditional.
-- For new expat scheme participants in 2027 the maximum is 27%, subject to eligibility; it is not a condition of work permission.
-- Berlin event (story rule): Alex comes on the highly skilled migrant route, which covers work in the Netherlands. The game treats a remote start from Germany as not combinable with that route: Dutch permit first, then the start in Amsterdam.
+- For new expat scheme participants in 2027 the maximum is 27%, subject to eligibility; it is not a condition of work permission. The 2027 salary norm is more than €53,887 a year, or €40,961 under 30 with a qualifying master's degree. Residence over 150 km from the border must cover more than 16 of the 24 months before the first Dutch workday.
+- Berlin event (story rule): Alex comes on the highly skilled migrant route, which covers work in the Netherlands. Work done in Berlin raises German permit, payroll and social security questions, so checking those first is scored as correct. Company policy in the story: Dutch permit first, then the start in Amsterdam.
 
 ## Targeted revisions in this repository-ready copy
 - Corrected the Berlin responses and distinguished policy, pending cross-border checks and unverified start. Included Berlin in decision results.
@@ -29,6 +29,8 @@ Reviewed 18 December 2026; source: Dutch-HR-Playground-2027-v32.html; fixes port
 
 ## Official sources
 - https://zoek.officielebekendmakingen.nl/stcrt-2026-43045.html (section I)
+- https://zoek.officielebekendmakingen.nl/stcrt-2026-43889.html (2027 expat scheme salary norm)
+- https://business.gov.nl/amendments/30-percent-ruling-compensation-down-to-27-percent/
 - https://ind.nl/en/business-newsletter (17 December 2026 edition)
 - https://ind.nl/nl/nieuws/leges-en-normbedragen-2027-bekend
 - https://ind.nl/en/residence-permits/work/highly-skilled-migrant
