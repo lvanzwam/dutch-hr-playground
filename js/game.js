@@ -212,14 +212,6 @@ const CHAPTER={
    "classification": "Pending",
    "learning": "Salary negotiation"
   },
-  "T06-B": {
-   "from": "CH01-05",
-   "label": "Negotiate €4,800 base plus 8% holiday allowance",
-   "to": "CH01-08",
-   "result": "Above €4,523; escalation and explicit approval required.",
-   "classification": "Pending",
-   "learning": "Salary negotiation"
-  },
   "T06-C": {
    "from": "CH01-05",
    "label": "Keep €4,400 and hold the offer",
@@ -400,7 +392,7 @@ const CHAPTER={
  "dialogue": {
   "CH01-02": "We finally found the right person for our engineering team. Alex has six years of experience and exactly the technical skills we need. Finance has approved the salary. He's currently working in Germany but is willing to relocate to Amsterdam. I also mentioned the 30% ruling. Our product launch is approaching, so I need him to start as soon as possible. Can we send the offer today?",
   "CH01-04": "I need a chance to see if he fits the team. Can we find another option?",
-  "CH01-05": "€4,400 is the approved monthly base salary. Why do we need to increase it?",
+  "CH01-05": "€4,400 is the approved monthly base salary. Why do we need more?",
   "CH01-03C": "He already has a work permit in Germany. Can't he just start here on Monday?",
   "CH01-07": "Daniel mentioned the 30% ruling. I've already estimated my net salary and started looking for apartments. Can you confirm it?",
   "CH01-08": "We approved €2,000 for relocation. What additional support would make the move realistic?",
@@ -414,8 +406,7 @@ const TERMS={
  'T04-C':['6 months','None','Daniel','Let’s keep the six months and leave probation out. We’ll use an initial employment review in Chapter Four.']
 }
 const PAY={
- 'T06-A':[4600,368,4968],
- 'T06-B':[4800,384,5184]
+ 'T06-A':[4600,368,4968]
 }
 const euro=n=>'€'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})
 const split=p=>euro(p[0])+' base + '+euro(p[1])+' holiday allowance = '+euro(p[2])+' gross per month'
@@ -426,8 +417,8 @@ const laws={
  leave:['Burgerlijk Wetboek 7:634','ten minste vier maal de overeengekomen arbeidsduur per week','For a full year on 40 hours, the minimum is 160 paid hours. That is 20 eight-hour days. Accrual is proportional for a partial year. An employment agreement may grant more.','https://wetten.overheid.nl/BWBR0005290/#Boek7_Titeldeel10_Afdeling3_Artikel634'],
  pay:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a), (5)','waartoe niet wordt gerekend de door de werkgever te betalen vakantiebijslag','For this highly skilled migrant (HSM) application, exclude holiday allowance. Check the market rate independently. The internal pay band is company policy. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
  work:['Wet arbeid vreemdelingen · art. 2(1)','Het is een werkgever verboden een vreemdeling in Nederland arbeid te laten verrichten zonder tewerkstellingsvergunning','The general prohibition has exceptions. The German card alone does not authorise this Dutch job. Check the Dutch HSM route, the decision and any work endorsement or conditions before the start.','https://wetten.overheid.nl/BWBR0007149/#ParagraafII_Artikel2'],
- age:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a)','indien hij de leeftijd van dertig jaar niet heeft bereikt','For a first application, age on the filing date decides the category. Alex is 27 (born 22 January 1999), so the under-30 criterion applies. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
- tax:['Wet LB 1964 · art. 31a(8)–(9) · Belastingplan 2025, art. X(D)(2)','In het achtste en negende lid wordt «30%» telkens vervangen door «27%».','For a new participant in 2027, 27% is a maximum tax-free allowance, not a tax rate. Verify recruitment abroad, the taxable salary floor and residence over 150 km from the border for more than 16 of the 24 months before the first Dutch workday. Employer and employee apply jointly.','https://zoek.officielebekendmakingen.nl/stb-2024-434.html']
+ age:['Besluit uitvoering Wav 2022 · art. 2.1(1)(a)','indien hij de leeftijd van dertig jaar niet heeft bereikt','For a first application, age on the filing date decides the category. Take the date of birth from an official identity document, not from a CV. '+warning,'https://wetten.overheid.nl/BWBR0046078/#Hoofdstuk2_Artikel2.1'],
+ tax:['Wet LB 1964 · art. 31a(8)–(9) · Belastingplan 2025, art. X(D)(2)','In het achtste en negende lid wordt «30%» telkens vervangen door «27%».','For a new participant in 2027, 27% is a maximum tax-free allowance, not a tax rate. Verify recruitment abroad, the 2027 taxable salary norm (more than €53,887 a year, or €40,961 if under 30 with a qualifying master’s degree) and residence over 150 km from the border for more than 16 of the 24 months before the first Dutch workday. Employer and employee apply jointly.','https://zoek.officielebekendmakingen.nl/stb-2024-434.html']
 }
 const topics={'01':['terms'],'02':['terms','tax'],'03A':['work','age'],'04':['terms','leave'],'03B':['pay'],'05':['pay','age'],'03C':['work'],'06':['age','pay'],'07':['tax'],'08':['tax'],'09':['terms','leave','pay','work','tax'],'10':['terms','pay','work','tax'],'12':['pay']}
 const references={
@@ -436,7 +427,7 @@ const references={
  work:[['IND · permission','https://ind.nl/en/residence-permits/work/highly-skilled-migrant']],
  terms:[['Rijksoverheid','https://www.rijksoverheid.nl/themas/werk/ontslag/vraag-en-antwoord/arbeidsovereenkomst-en-cao/hoelang-duurt-een-proeftijd']],
  leave:[['Business.gov.nl','https://business.gov.nl/staff/terms-of-employment/holiday-entitlement-for-employees/']],
- tax:[['Belastingdienst','https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/ik-kom-in-nederland-werken-30-procent-regeling-aanvragen']]
+ tax:[['Business.gov.nl · 27% from 2027','https://business.gov.nl/amendments/30-percent-ruling-compensation-down-to-27-percent/'],['2027 salary norm','https://zoek.officielebekendmakingen.nl/stcrt-2026-43889.html'],['Belastingdienst · how to apply (still shows 30%)','https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/ik-kom-in-nederland-werken-30-procent-regeling-aanvragen']]
 }
 const routes=CHAPTER.choices
 const modules=[
@@ -460,7 +451,7 @@ function moduleOutcome(f,i){
 }
 function moduleLesson(f,i){
  if(i===0)return 'A six-month contract cannot include probation. The permitted probation period depends on contract duration. At 40 hours a week, statutory annual leave is 160 hours per full year, accrued proportionally.'
- if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. Alex is 27, so this is the criterion that applies. Market-rate pay and internal approval are separate requirements.'
+ if(i===1)return 'The 2027 under-30 criterion is €4,523 gross per month excluding holiday allowance. It applies if the employee is under 30 on the filing date. Market-rate pay and internal approval are separate requirements.'
  return 'A German residence card does not itself authorise this Dutch job. The offer may be conditional, but actual permission must be verified before work begins.'
 }
 const status={
@@ -504,6 +495,31 @@ function summary(f){
   ['Tax',(f.tax==='T09-C'?'Payroll review · ':'')+'Eligibility review in Chapter 02. No net pay guarantee.'],
   ['Move','€2,000 approved · '+moveText(f)+' · Tax separate']
  ]
+}
+// Progress is kept in this browser only. Raise SAVE_VERSION when older saves no longer fit the story.
+const SAVE_KEY='dutch-hr-playground:save',SAVE_VERSION=1
+// Returns a usable save, or null when it is missing, damaged or from another version.
+function readSave(text){
+ let s
+ try{s=JSON.parse(text)}catch{return null}
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+ const strings=(x,keys)=>obj(x)&&keys.every(k=>typeof x[k]==='string')
+ const known=(x,table)=>x==null||typeof x==='string'&&Object.hasOwn(table,x)
+ if(!obj(s)||s.version!==SAVE_VERSION||s.id==null||!known(s.id,CHAPTER.scenes)||!obj(s.f))return null
+ const f=s.f
+ const sound=['history','log','mail','fixes','modulesSeen'].every(k=>Array.isArray(f[k]))&&
+  f.log.every(e=>strings(e,['id','scene','label','result','reply']))&&
+  f.mail.every(m=>strings(m,['to','subject','body','response']))&&
+  obj(f.advised)&&Number.isFinite(f.coins)&&f.coins>=0&&
+  known(f.contract,TERMS)&&known(f.pay,PAY)&&(!f.salaryApproved||f.salaryApproved===f.pay)&&
+  known(f.pending,routes)&&[undefined,'meeting','search','return','done'].includes(f.berlinQuest)
+ if(!sound||(s.id==='CH01-11'||f.signed)&&!(f.signed&&audit(f).clear))return null
+ return {id:s.id,f}
+}
+// Storage can be blocked or full. The game then simply plays without saving.
+const store={
+ load(){try{return readSave(localStorage.getItem(SAVE_KEY))}catch{return null}},
+ save(id,f){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:SAVE_VERSION,id,f}))}catch{}}
 }
 // Original one-shot Foley and instrument voices, rendered locally.
 let audio,output,on=true,lastFoot=-1
@@ -734,7 +750,13 @@ class Office extends Phaser.Scene{
   $('#advance').onclick=()=>{
    if(this.busy)return
    effect('click')
-   this.fade(()=>this.reset())
+   this.fade(()=>this.saved?this.resume():this.reset())
+  }
+  $('#restart').onclick=()=>{
+   if(this.busy)return
+   effect('click')
+   this.confirmReset(()=>{$('section').hidden=$('#modal-shade').hidden=true;$('#restart').focus()})
+   $('#modal-progress').textContent='Chapter 01 · The Job Offer'
   }
   document.fonts.ready.then(()=>this.layout())
   this.resizeObserver=new ResizeObserver(()=>this.layout())
@@ -744,6 +766,9 @@ class Office extends Phaser.Scene{
  }
  story(){
   this.intro=0;this.modal=true;this.busy=false;this.started=this.time.now
+  this.saved=store.load()
+  $('#advance').textContent=this.saved?'Continue Chapter One':'Start Chapter One'
+  $('#restart').hidden=!this.saved
   $('article').hidden=false;$('#tools').hidden=false
   this.film.visible=this.hero.visible=this.shadow.visible=false
   this.x=825;this.y=808
@@ -815,13 +840,33 @@ class Office extends Phaser.Scene{
   return -1
  }
  reset(){
+  this.begin('CH01-01',{history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}})
+  this.task();this.close()
+  effect('task')
+ }
+ // Reopen the saved case on the office map, or on the review when the chapter is over or on hold.
+ resume(){
+  try{
+   const {id,f}=this.saved
+   this.begin(id,f)
+   if(routes[f.pending]?.from===id)this.settle(f.pending)
+   this.task()
+   this.berlinEnvelope.setVisible(f.berlinQuest==='search')
+   if(['CH01-11','CH01-12','CH02-01'].includes(this.id))return this.page()
+   this.close();effect('task')
+  }catch(e){console.warn('Saved progress could not be opened; starting again.',e);this.reset()}
+ }
+ save(){if(this.f)store.save(this.id,this.f)}
+ confirmReset(back){
+  this.panel('Start over?','This clears your decisions, coins and emails from this playthrough. You can’t undo it.',[['Keep my progress',back],['Start over',()=>this.fade(()=>this.reset())]])
+ }
+ begin(id,f){
   this.finished=false;this.intro=-1;this.follow=true;this.panned=false
   $('article').hidden=true;$('#tools').hidden=false
   this.hero.visible=this.shadow.visible=true
   this.x=825;this.y=808;this.phase=0;this.flip=false;this.at=-1
   this.berlinEnvelope.setVisible(false);this.berlinPickupPending=false;
-  this.shownCoins=0;this.celebrated=false;this.f={history:[],log:[],mail:[],fixes:[],modulesSeen:[],coins:0,advised:{}};this.id='CH01-01';this.task();this.close()
-  effect('task')
+  this.shownCoins=f.coins;this.celebrated=Boolean(f.signed);this.f=f;this.id=id
  }
  caseFile(){
   const el=$('#case');if(!el||!this.f)return
@@ -840,7 +885,7 @@ class Office extends Phaser.Scene{
   $('aside small').textContent=urgent?'⚡ Unexpected event':'Chapter One · The Job Offer';$('aside').classList.toggle('urgent',urgent);$('#stage').classList.toggle('event',urgent)
   $('#note').textContent=rooms[this.target][0]+' · '+(urgent?(bq==='search'?'Office manager':'Daniel'):this.id==='CH01-01'?'Hiring manager':s.character)
   this.labels.forEach((b,j)=>b.classList.toggle('target',this.target===j))
-  this.lastFrame=null;this.caseFile()
+  this.lastFrame=null;this.caseFile();this.save()
  }
  close(){
   this.caseFile();$('#cut').hidden=true;$('#modal-shade').hidden=true
@@ -878,6 +923,7 @@ class Office extends Phaser.Scene{
  }
 
  panel(name,line,choices=[],tools=[]){
+  this.save()
   this.modal=true;this.busy=false;$('#map').hidden=true
   const panel=$('section')
   // Reset scene-specific DOM before rendering a new modal.
@@ -885,7 +931,7 @@ class Office extends Phaser.Scene{
   panel.querySelectorAll('.choice-instruction, .manager-brief, .scenario-law-sources').forEach(node=>node.remove());
   // Every modal owns its own content; never reuse contract-choice DOM across rooms.
   $('footer').replaceChildren(); $('footer').classList.remove('offer-select');
-  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Berlin)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Daniel · Berlin')?'Daniel':name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
+  panel.dataset.scene=this.id;panel.hidden=false;panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';const isEvent=/^(Incoming call|Daniel · Unexpected|Find Alex|Office manager|Letter from Alex|Daniel · Remote start)/.test(name);$('#modal-progress').textContent=(isEvent?'⚡ Unexpected event · ':'Chapter 01 · ')+(isEvent?(name.startsWith('Office manager')?'Reception':'Daniel’s request'):this.block());panel.classList.toggle('event',isEvent);panel.classList.add('centered');panel.classList.remove('letter-view','legal-email','document-view','feedback-good','feedback-risk','feedback-bad','learning-summary','learning-intro','chapter-results');$('#modal-shade').hidden=false;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')
   $('header b').textContent=name
   const body=$('header span')
   panel.classList.toggle('offer',Array.isArray(line));panel.classList.toggle('review',name.startsWith('Case Review'));panel.classList.toggle('mail',name.startsWith('Email preview'));panel.classList.toggle('advice',name.startsWith('Legal Advisor'))
@@ -937,7 +983,7 @@ class Office extends Phaser.Scene{
    }
   }
   fill('footer',choices);$('footer').classList.remove('offer-select');const decisionScreen=choices.some(x=>/^T(?:04|05|06|07|08|09|10|11|12)-/.test(x[2]||''))&&!/^(Email preview|Confirm|Needs correction|Risk identified|Good decision|Follow-up required)/.test(name);fill('#links',tools.filter(x=>!x[0].includes('Legal Advisor')||decisionScreen).map(x=>[x[0]==='Legal Advisor'?'⚖ Legal Advisor'+(this.f&&!this.f.advised?.[this.id]?' · 3 🪙':''):x[0],x[1],x[2]]))
-  const docNames=['Alex Sharma · CV','CV & profile','Original offer','Proposed job offer','Employment terms','Finance approval','Finance · Approval email','German permit','Pay calculation','Revised offer','Candidate residence card'];if(docNames.includes(name)||name==='HR Desk · Final offer review'){panel.classList.add('document-view');if(name.includes('CV')){body.replaceChildren();const doc=document.createElement('div');doc.className='cv-paper';doc.innerHTML='<small>CURRICULUM VITAE</small><h2>Alex Sharma</h2><p>Software Engineer · Berlin, Germany</p><hr><h3>Professional profile</h3><p>Six years of software engineering experience.</p><h3>Experience</h3><p>Living and working in Berlin for the past three years.</p><hr><h3>Candidate details</h3><p>Nationality: Indian<br>Date of birth: 22 January 1997<br>Age: 29</p><p class="cv-note">Fictional candidate. Residence card is a separate document.</p>';body.append(doc)}else if(['Original offer','Proposed job offer'].includes(name)){this.renderOffer(body,false)}else if(['Revised offer','HR Desk · Final offer review'].includes(name)&&audit(this.f).clear){this.renderOffer(body,true)}else if(['German permit','Candidate residence card'].includes(name)){this.renderPermit(body)}};panel.scrollTop=0;$('header').scrollTop=0;this.layout()
+  const docNames=['Alex Sharma · CV','CV & profile','Original offer','Proposed job offer','Employment terms','Finance approval','Finance · Approval email','German permit','Pay calculation','Revised offer','Candidate residence card'];if(docNames.includes(name)||name==='HR Desk · Final offer review'){panel.classList.add('document-view');if(name.includes('CV')){body.replaceChildren();const doc=document.createElement('div');doc.className='cv-paper';doc.innerHTML='<small>CURRICULUM VITAE</small><h2>Alex Sharma</h2><p>Software Engineer · Berlin, Germany</p><hr><h3>Professional profile</h3><p>Six years of software engineering experience.</p><h3>Experience</h3><p>Living and working in Berlin for the past three years.</p><hr><h3>Candidate details</h3><p>Nationality: Indian<br>Date of birth: '+(this.f.dob?'22 January 1999<br>Age: 27':'22 January 1997<br>Age: 29')+'</p><p class="cv-note">'+(this.f.dob?'Corrected version sent by Alex. ':'')+'Fictional candidate. Residence card is a separate document.</p>';body.append(doc)}else if(['Original offer','Proposed job offer'].includes(name)){this.renderOffer(body,false)}else if(['Revised offer','HR Desk · Final offer review'].includes(name)&&audit(this.f).clear){this.renderOffer(body,true)}else if(['German permit','Candidate residence card'].includes(name)){this.renderPermit(body)}};panel.scrollTop=0;$('header').scrollTop=0;this.layout()
  }
  renderOffer(body,revised){
   const f=this.f,doc=document.createElement('div')
@@ -1007,17 +1053,24 @@ class Office extends Phaser.Scene{
    if(this.id==='CH01-01')this.advance('T01');else this.page()
   })
  }
+ // Record a completed step in the case, without showing anything.
+ settle(id){
+  const f=this.f
+  delete f.pending
+  if(id==='T12-A'){f.signed=true;f.unlocked='CH02-01'}
+  if(!['T11-A','T12-A','T13'].includes(id))f.reviewed=f.offerSent=false
+  f.history.push(id);this.id=(['T10-A','T10-B'].includes(id)&&f.route&&f.conditional&&f.plan&&f.tax&&!f.misled)?'CH01-09':routes[id].to
+  if(['T06-A','T06-B'].includes(id)&&!f.berlinQuest){f.berlinQuest='meeting';return true}
+ }
  advance(id){
   const route=routes[id],f=this.f
   if(!route||route.from!==this.id||this.finished)return
   if(['T11-A','T12-A'].includes(id)&&(!audit(f).clear||id==='T12-A'&&(!f.reviewed||!f.offerSent)))return this.hold()
   if(id==='T13'&&!f.signed)return
-  if(id==='T12-A'){f.signed=true;f.unlocked='CH02-01'}
-  if(!['T11-A','T12-A','T13'].includes(id))f.reviewed=f.offerSent=false
   $('section').querySelectorAll('.choice-instruction, .manager-brief').forEach(node=>node.remove());
-  const previousModule=moduleOf(this.id);f.history.push(id);this.id=(['T10-A','T10-B'].includes(id)&&f.route&&f.conditional&&f.plan&&f.tax&&!f.misled)?'CH01-09':route.to
-  if(['T06-A','T06-B'].includes(id)&&!f.berlinQuest){
-   f.berlinQuest='meeting';this.task();
+  const previousModule=moduleOf(this.id)
+  if(this.settle(id)){
+   this.task();
    return this.panel('Incoming call · Daniel','Can you come to the meeting room? There is something I forgot to mention about Alex’s start date.',[['Go to Meeting Room',()=>{this.close();this.go(1)}]])
   }
   if(['CH01-11','CH02-01','CH01-12'].includes(this.id))return this.page()
@@ -1041,7 +1094,7 @@ class Office extends Phaser.Scene{
    const k=keys[n],[title,quote,note,url]=laws[k]
    this.panel('Legal Advisor · '+(n+1)+' / '+keys.length,title+'\n\n“'+quote+'”\n\n'+note,[['Return',back],...(keys.length>1?[['Next article',()=>show((n+1)%keys.length)]]:[])])
    const list=document.createElement('div');list.className='sources'
-   for(const [name,href] of [['Official text ↗',url],...references[k]]){
+   for(const [name,href] of url===laws.pay[3]?[...references[k],['Regulation text (may still show 2026 amounts) ↗',url]]:[['Official text ↗',url],...references[k]]){
     const link=document.createElement('a');link.textContent=name;link.href=href;link.rel='noopener noreferrer';link.target='_blank';list.append(link)
    }
    $('header span').append(list)
@@ -1064,7 +1117,7 @@ class Office extends Phaser.Scene{
     if(messages.length)return view(0)
    }
    const text=[profile,original,(f.contract?'Approved by '+f.approver+' · '+termsText(f.contract):'Proposed · '+termsText())+'\n\n40 hours over five days. Annual leave accrues proportionally; probation depends on the agreed contract.'+(f.conditional?'\nStart conditional on Dutch work permission.':''),'Sophie · €4,400 gross monthly base plus 8% holiday allowance separately. €2,000 relocation.\n\n'+(f.salaryApproved?'Revised · '+split(PAY[f.pay]):'No revised salary approved.'),permit,calc+(f.salaryApproved?'\n\nRevised · '+split(PAY[f.pay]):''),'No email has been sent yet.',audit(f).clear?summary(f):'Not ready for issue.\n\n'+this.checks()][i]
-   this.panel(files[i],text,[['Back to files',menu],['Return',back]],[['Legal Advisor',()=>this.advisor(()=>open(i),[['age','work'],['terms','leave','pay'],['terms','leave'],['pay'],['work'],['pay','age']][i])]])
+   this.panel(files[i],text,[['Back to files',menu],['Return',back]],[...([0,4].includes(i)?this.queryTool(()=>open(i)):[]),['Legal Advisor',()=>this.advisor(()=>open(i),[['age','work'],['terms','leave','pay'],['terms','leave'],['pay'],['work'],['pay','age']][i])]])
   }
   this.panel('HR Desk · Alex Sharma','Case file · 4 January 2027',files.map((n,i)=>[n,()=>open(i)]),[['Return',back]])
  }
@@ -1085,8 +1138,8 @@ class Office extends Phaser.Scene{
      if(id==='T08-A'&&!(PAY[f.salaryApproved]?.[0]>=4523))return this.hold()
      const result=classify(id);const resolved= result==='Pending'&&['T06-A','T06-B','T10-B'].includes(id)?'Approved after review':result
      if(to)f.mail.push({to,subject,body:email,response:reply,id})
-     const key=id.match(/^T\d+/)?.[0],tries=f.log.filter(x=>x.id.match(/^T\d+/)?.[0]===key).length
-     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(tries?5:10):result==='Incorrect'?-5:result==='Risk'?-5:0
+     const key=id.match(/^T\d+/)?.[0],past=f.log.filter(x=>x.id.match(/^T\d+/)?.[0]===key),tries=past.length,earned=past.some(x=>x.coins>0)
+     const goodRes=result==='Correct'||resolved==='Approved after review',delta=goodRes?(earned?0:tries?5:10):result==='Incorrect'?-5:result==='Risk'?-5:0
      const item={id,scene:this.id,label,result:resolved,classification:result,reply,law,coins:delta};this.coin(delta)
      for(const old of f.log){
       if(old.closed)continue
@@ -1099,6 +1152,8 @@ class Office extends Phaser.Scene{
      else if(result==='Correct'||resolved==='Approved after review')effect('success')
      if(id==='T12-A')return this.advance(id)
      if(id==='T11-A')return this.advance(id)
+     // The step is taken on Continue. Remember it, so a refresh here neither repeats nor loses the decision.
+     f.pending=result==='Incorrect'||spec.then?null:id
      const follow=()=>result==='Incorrect'?(spec.back?spec.back():this.contract(true)):(spec.then?spec.then():this.advance(id))
      const feedback=()=>{const bad=result==='Incorrect',risk=result==='Risk',good=result==='Correct'||resolved==='Approved after review';const title=bad?'Needs correction':risk?'Risk identified':good?'Good decision':'Follow-up required';this.panel(title,reply+(law?'\n\nWhy this matters\n'+law:'')+(to?'\nMessage sent in the simulation.':''),[[button||'Continue',follow]],law?[['⚖ Legal Advisor',()=>this.advisor(feedback,spec.keys)]]:[]);$('section').classList.add(bad?'feedback-bad':risk?'feedback-risk':good?'feedback-good':'feedback-risk');this.badge(delta);if(['T04-D','T04-E','T04-F'].includes(id)&&bad){const section=$('section'),content=$('header span');section.classList.add('legal-email');$('header b').textContent='Legal Team · Email';this.badge(delta);content.replaceChildren();const email=document.createElement('div');email.className='legal-letter';const issues=id==='T04-E'?[['Probation period','For a 12-month fixed-term contract, the default statutory maximum probation is one month. A two-month clause is not permitted without a valid statutory exception.','7:652']]:id==='T04-F'?[['Annual leave','For 40 working hours per week, the statutory minimum is 160 hours (20 eight-hour days) per full year, prorated for shorter employment. Eighteen days is insufficient.','7:634']]:[['Probation period','A six-month fixed-term contract cannot contain a probation clause.','7:652'],['Annual leave','For a 40-hour workweek, 18 annual days is below the statutory minimum of 160 hours (20 eight-hour days) per full year.','7:634']];
       const meta=document.createElement('div');meta.className='legal-meta';for(const [k,v] of [['From','Legal & Compliance Team'],['To','HR Operations'],['Subject','Action required: Alex Sharma — employment conditions']]){const r=document.createElement('div'),key=document.createElement('b'),value=document.createElement('span');key.textContent=k;value.textContent=v;r.append(key,value);meta.append(r)}email.append(meta);
@@ -1110,9 +1165,9 @@ class Office extends Phaser.Scene{
       const entries=[];
       if(/7:652|probation|trial period/i.test(law))entries.push(['Dutch Civil Code — probation period (Article 7:652)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=652']);
       if(/7:634|annual leave|four weeks|160 hours/i.test(law))entries.push(['Dutch Civil Code — paid annual leave (Article 7:634)','https://wetten.overheid.nl/jci1.3:c:BWBR0005290&artikel=634']);
-      if(/BuWav|salary|holiday allowance/i.test(law)&&!/expat scheme/i.test(law))entries.push(['Highly skilled migrant salary rules — official regulation',laws.pay[3]]);
+      if(/BuWav|salary|holiday allowance/i.test(law)&&!/expat scheme/i.test(law))entries.push(['Highly skilled migrant salary amounts for 2027 — official schedule',gazette],['Highly skilled migrant salary rules — official regulation (may still show 2026 amounts)',laws.pay[3]]);
       if(/work permission|authorisation|Wet arbeid/i.test(law))entries.push(['Dutch work authorisation rules — official law',laws.work[3]]);
-      if(/30%|27%|tax-free/i.test(law))entries.push(['Tax scheme — official guidance',references.tax[0][1]]);
+      if(/30%|27%|tax-free/i.test(law))entries.push(['Tax scheme — 27% from 2027, official guidance',references.tax[0][1]],['Tax scheme — 2027 salary norm, official schedule',references.tax[1][1]]);
       const unique=new Set();for(const [label,url] of entries){if(!url||unique.has(url))continue;unique.add(url);const a=document.createElement('a');a.textContent=label+' ↗';a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a)}
       if(unique.size)$('header span').append(sources);
      }
@@ -1122,6 +1177,59 @@ class Office extends Phaser.Scene{
    }
    preview()
   },id]
+ }
+ // The CV and the residence card deliberately show different dates of birth (1997 and 1999).
+ // f.dob stays empty until the player settles it: 'early' from the documents,
+ // 'salary' from the talk with Sophie, 'late' from the returned draft.
+ queryTool(back){return this.f.dob?[]:[['Query a detail',()=>this.queryDetail(back)]]}
+ queryDetail(back){
+  const f=this.f,again=()=>this.queryDetail(back)
+  const same=text=>()=>{f.dobTries=(f.dobTries||0)+1;this.panel('HR Desk · These match',text,[['Check another detail',again],['Return to the document',back]])}
+  this.panel('HR Desk · Query a detail','Compare Alex’s CV with the residence card. Which detail do you want to query?',[
+   ['Name',same('Both documents say Alex Sharma.')],
+   ['Date of birth',()=>this.dobMismatch(back)],
+   ['Nationality',same('The CV says Indian and the residence card says India.')],
+   ['Return to the document',back]
+  ])
+ }
+ dobAnswer(back,id,label,result,delta,reply,law,when,title,button){
+  const f=this.f
+  if(when){f.dob=when;for(const old of f.log)if(old.id.startsWith('DOB-')&&!old.closed){old.closed=label;f.fixes.push(old.label+' → '+label)}}
+  f.log.push({id:'DOB-'+id,scene:this.id,result,classification:result,topic:'Date of birth',label,reply,law,coins:delta});this.coin(delta)
+  effect(result==='Correct'?'success':'mistake')
+  this.panel(title||(result==='Correct'?'Good decision':result==='Risk'?'Risk identified':'Needs correction'),reply+'\n\nWhy this matters\n'+law,[[button||(when?'Continue':'Look at it again'),back]])
+  $('section').classList.add(result==='Correct'?'feedback-good':result==='Risk'?'feedback-risk':'feedback-bad');this.badge(delta)
+ }
+ dobMismatch(back){
+  const when=this.id==='CH01-06'?'late':'early'
+  const law='The age on the filing date decides which HSM salary criterion applies.\nUnder 30 it is €4,523 a month in 2027. From 30 it is €6,168.\nTwo years’ difference on a CV can change the whole budget, so confirm the date with the candidate and an official document.'
+  this.panel('HR Desk · Date of birth','The CV says 22 January 1997, age 29. The residence card says 22.01.1999, which makes Alex 27. What do you do?',[
+   ['Ask Alex, and check the date in the passport',()=>this.dobAnswer(back,'A','Ask Alex and check the passport','Correct',this.f.dobTries||when==='late'?5:10,'Alex: Oh no, that’s a typo in my CV! I was born in 1999. The template worked out my age from the wrong year. I’ll show you my passport on our next call, and here is a corrected CV. Thank you for checking.',law,when)],
+   ['Use the date on the residence card',()=>this.dobAnswer(back,'B','Use the residence card without asking','Risk',0,'You picked the right date, but you guessed. Alex confirms it a day later: the CV had a typo. The corrected CV is now in the file.',law,when)],
+   ['Keep the date from the CV',()=>this.panel('HR Desk · Date recorded','The HR file now says 22 January 1997, as in the CV.',[['Return to the document',back]])]
+  ])
+ }
+ // €6,168 rests on the date of birth in the CV. Sophie checks it against the residence card.
+ ageTalk(text){
+  const again=()=>this.ageTalk('So, what do we do with these two dates?')
+  const law='For this permit, the age on the filing date decides the salary minimum.\nUnder 30 it is €4,523 a month in 2027. From 30 it is €6,168.\nA CV is not an identity document, so compare it with the passport or residence card.'
+  this.panel('Sophie · Finance',text||'That is €1,768 a month more than planned, but I see your reason. I’ll attach his residence card to the request for leadership.\n\nWait. The card says 1999. He is turning 28, not 30. Where does 30 come from?',[
+   ['From his CV. I didn’t compare them. I’ll ask Alex now.',()=>this.dobAnswer(()=>this.page(),'F','Ask Alex after Sophie noticed','Correct',5,'Alex: Oh no, that’s a typo in my CV! I was born in 1999. I’ll show you my passport on our next call and send you a corrected CV.',law,'salary','Alex · Phone call','Go back to Sophie')],
+   ['The CV is right. Please approve €6,168.',()=>this.dobAnswer(again,'G','Ask for €6,168 based on the CV','Incorrect',-5,'Sophie: I can’t ask leadership for €1,768 a month because of a possible typo.',law)],
+   ['Then the card is right. Let’s take €4,600.',()=>this.dobAnswer(again,'H','Use the residence card without asking','Risk',0,'Sophie: Do you know that, or do you hope so? I need one date that somebody has confirmed.',law)]
+  ])
+  const docs=document.createElement('div');docs.className='age-docs'
+  docs.innerHTML='<div><small>CV</small><strong>Alex Sharma</strong><span>Date of birth</span><mark>22 January 1997</mark></div><div class="age-card"><small>Residence card</small><strong>SHARMA, ALEX</strong><span>Date of birth</span><mark>22.01.1999</mark></div>'
+  $('header span').append(docs)
+ }
+ draftReturned(){
+  const again=()=>this.page(),base=PAY[this.f.pay][0],gap=euro(6168-base)
+  const law='The age on the filing date decides which HSM salary criterion applies: €4,523 under 30, €6,168 from 30 (2027).\nA CV is not an identity document. Check the date of birth against the passport or residence card when you open the file.\nA small typo found late costs time, and some of the candidate’s trust.'
+  this.panel('HR Desk · Draft application returned','The draft HSM application has come back from the final check. The date of birth was copied from Alex’s CV: 22 January 1997.\n\nWith that date, Alex turns 30 on 22 January 2027, in 18 days. From that day the salary criterion is €6,168, not €4,523. The approved base is '+euro(base)+'.\n\nDaniel: “Are we really '+gap+' a month short? The launch is close. What now?”',[
+   ['Raise the base salary to €6,168',()=>this.dobAnswer(again,'C','Raise the salary to €6,168','Incorrect',-5,'Sophie: That is '+gap+' more every month. Before I take this to leadership, where does that date of birth come from? It isn’t the one on the residence card.',law)],
+   ['File before 22 January to stay under 30',()=>this.dobAnswer(again,'D','Rush the filing before 22 January','Incorrect',-5,'Legal: We stopped this. The date on the form doesn’t match the residence card. Filing faster doesn’t fix a wrong date.',law)],
+   ['Ask Alex, and check the date in the passport',()=>this.dobAnswer(again,'E','Ask Alex and check the passport','Correct',5,'Alex: The CV has a typo. I was born in 1999, so I’m 27, as my residence card says. My passport shows the same date.\n\nCould you send me the corrected form before it goes out? And please confirm the salary in writing too.',law,'late')]
+  ],[['Files',()=>this.library(again)],['Office',()=>this.leave()]])
  }
  berlinMeeting(){
   this.f.berlinQuest='search';this.task();
@@ -1134,7 +1242,7 @@ class Office extends Phaser.Scene{
  }
  berlinResolution(){
   const f=this.f;
-  const law='Alex comes to the Netherlands as a highly skilled migrant (HSM). The HSM permit covers work in the Netherlands for the Dutch sponsor.\nRemote work from Germany and the HSM route don’t combine: he cannot start working for the Dutch company before the Dutch permit is granted.\nOrder: Dutch HSM permit first, then the start in Amsterdam.\nThe expat scheme (27% from 2027) is prepared at the same time and applied for within 4 months of his first workday. It is a tax benefit, not a condition for the permit.'
+  const law='Alex comes to the Netherlands as a highly skilled migrant (HSM). The HSM permit covers work in the Netherlands for the Dutch sponsor.\nWork done in Berlin raises German questions: does his German permit cover this job, and what do German payroll and social security require? Social security normally follows the country where you work.\nCompany policy in this case: Dutch HSM permit first, then the start in Amsterdam.\nThe expat scheme (27% from 2027) is prepared at the same time and applied for within 4 months of his first workday. It is a tax benefit, not a condition for the permit.'
   const respond=(title,body,classification,delta,label)=>{
    f.log.push({id:'BERLIN-'+classification,scene:this.id,result:classification,classification,topic:'Remote work while relocating',label,reply:body,law,coins:delta});this.coin(delta)
    f.berlinQuest='done';this.task();
@@ -1142,9 +1250,9 @@ class Office extends Phaser.Scene{
    $('section').classList.add(classification==='Correct'?'feedback-good':classification==='Incorrect'?'feedback-bad':'feedback-risk')
   };
   this.panel('Daniel · Remote start while relocating','Did you find Alex’s letter? He asks if he can start remotely from Berlin next Monday while he waits for his Dutch permit. I already mentioned Monday to him. What should we do?',[
-   ['Decline remote work: the HSM permit is for work in the Netherlands',()=>respond('Good decision','Daniel: Right. Remote work from Berlin doesn’t fit the highly skilled migrant route. Alex relocates, we apply for his Dutch HSM permit first, and he starts in Amsterdam once it is granted. Payroll prepares the 30% ruling application for his first day. I’ll tell him today.','Correct',10,'Decline remote work: permit first, then start in Amsterdam')],
-   ['Check German payroll and social security first',()=>respond('Risk identified','Daniel: That would take weeks and misses the point. Alex is coming on the highly skilled migrant route, and that permit is for work in the Netherlands. Remote work from Berlin isn’t the route. He starts in Amsterdam once the permit is granted.','Risk',0,'Check German payroll and social security first')],
-   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I’ll confirm it then. Wait, Legal says no: Alex would be working for us without a Dutch permit, and remote work doesn’t combine with the highly skilled migrant route. I have to take back my promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
+   ['Decline the remote start: Alex begins in Amsterdam once the permit is granted',()=>respond('Good decision','Daniel: Right. Working from Berlin would raise German permit, payroll and social security questions we haven’t answered. Alex relocates, we apply for his Dutch HSM permit first, and he starts in Amsterdam once it is granted. Payroll prepares the 30% ruling application for his first day. I’ll tell him today.','Correct',10,'Decline remote work: permit first, then start in Amsterdam')],
+   ['Check German payroll and social security first',()=>respond('Good decision','Daniel: Good point. We don’t know yet whether his German permit covers this job, and work done in Berlin normally falls under German social security. We can’t settle that by Monday, so no remote start. He starts in Amsterdam once the Dutch permit is granted. I’ll tell him today.','Correct',10,'Check German payroll and social security first')],
+   ['Confirm remote work next Monday',()=>respond('Needs correction','Daniel: I’ll confirm it then. Wait, Legal says no: nobody has checked whether his German permit covers this job, or what German payroll and social security require. I have to take back my promise. No work has started.','Incorrect',-5,'Confirm remote work next Monday')]
   ]);
  }
  manager(){
@@ -1192,7 +1300,7 @@ class Office extends Phaser.Scene{
  offerChoices(opts){
   const ids=opts.map(x=>x[2]).filter(Boolean);
   if(!ids.length || ids.some(id=>id.startsWith('T04-')) && this.id!=='CH01-04' || ids.some(id=>id.startsWith('T06-')) && this.id!=='CH01-05')return;
-  const data={'T04-A':['12 months','1 month','20 days'],'T04-B':['Permanent','2 months','20 days'],'T04-C':['6 months','None','20 days'],'T04-D':['6 months','2 months','18 days'],'T04-E':['12 months','2 months','20 days'],'T04-F':['6 months','None','18 days'],'T06-A':['€4,600','€368','€4,968'],'T06-B':['€4,800','€384','€5,184'],'T06-C':['€4,400','€352','€4,752']};const footer=$('footer'),buttons=[...footer.querySelectorAll('button')];let selected=null;footer.classList.add('offer-select');const confirm=document.createElement('button');confirm.className='confirm-proposal';confirm.textContent='Select a proposal first';confirm.disabled=true;buttons.forEach((b,i)=>{const id=opts[i]?.[2],v=data[id];if(!v)return;const originalAction=b.onclick;b.classList.add('proposal-card');b.setAttribute('aria-pressed','false');b.replaceChildren();const h=document.createElement('strong');h.textContent=id==='T04-D'?'Daniel’s original proposal':id==='T06-C'?'Original budget':'Alternative '+String.fromCharCode(65+(id.startsWith('T04')?i-1:i));b.append(h);const labels=id.startsWith('T04')?['Contract','Probation','Annual leave']:['Base salary','Holiday allowance','Monthly equivalent'];v.forEach((value,j)=>{const r=document.createElement('div');r.textContent=labels[j]+': '+value;b.append(r)});b.onclick=()=>{selected={b,originalAction};buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b))});confirm.disabled=false;confirm.textContent='Review selected proposal';};});confirm.onclick=()=>{if(selected)selected.originalAction()};footer.append(confirm)}
+  const data={'T04-A':['12 months','1 month','20 days'],'T04-B':['Permanent','2 months','20 days'],'T04-C':['6 months','None','20 days'],'T04-D':['6 months','2 months','18 days'],'T04-E':['12 months','2 months','20 days'],'T04-F':['6 months','None','18 days'],'T06-A':['€4,600','€368','€4,968'],'T06-B':['€6,168','€493','€6,661'],'T06-C':['€4,400','€352','€4,752']};const footer=$('footer'),buttons=[...footer.querySelectorAll('button')];let selected=null;footer.classList.add('offer-select');const confirm=document.createElement('button');confirm.className='confirm-proposal';confirm.textContent='Select a proposal first';confirm.disabled=true;buttons.forEach((b,i)=>{const id=opts[i]?.[2],v=data[id];if(!v)return;const originalAction=b.onclick;b.classList.add('proposal-card');b.setAttribute('aria-pressed','false');b.replaceChildren();const h=document.createElement('strong');h.textContent=id==='T04-D'?'Daniel’s original proposal':id==='T06-C'?'Original budget':'Alternative '+String.fromCharCode(65+(id.startsWith('T04')?i-1:i));b.append(h);const labels=id.startsWith('T04')?['Contract','Probation','Annual leave']:['Base salary','Holiday allowance','Monthly equivalent'];v.forEach((value,j)=>{const r=document.createElement('div');r.textContent=labels[j]+': '+value;b.append(r)});const why={'T06-A':'The permit minimum is €4,523 if he is under 30.','T06-B':this.f.dob?'This reason is gone. Alex was born in 1999, so he turns 28 this month.':'He turns 30 on 22 January, and signing may slip.','T06-C':'This is the amount Finance has already approved.'}[id];if(why){const q=document.createElement('p');q.className='proposal-why';q.textContent=(id==='T06-B'&&this.f.dob?'':'Reason: ')+why;b.append(q)}if(id==='T06-B'&&this.f.dob){b.disabled=true;return}b.onclick=()=>{selected={b,originalAction};buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b))});confirm.disabled=false;confirm.textContent='Review selected proposal';};});confirm.onclick=()=>{if(selected)selected.originalAction()};footer.append(confirm)}
 
  page(){
   const f=this.f,s=this.id,line=CHAPTER.dialogue[s],again=()=>this.page()
@@ -1219,8 +1327,8 @@ class Office extends Phaser.Scene{
     break
    }
    case 'CH01-03A':{
-    const cv=()=>{effect('paper');say('Alex Sharma · CV',profile,[['Next · Residence card',card]],this.links(again,['work']))}
-    const card=()=>{effect('paper');say('Candidate residence card',permit,[['Next · Proposed offer',offer],['Back · CV',cv]],this.links(again,['work']))}
+    const cv=()=>{effect('paper');say('Alex Sharma · CV',profile,[['Next · Residence card',card]],[...this.queryTool(cv),...this.links(again,['work'])])}
+    const card=()=>{effect('paper');say('Candidate residence card',permit,[['Next · Proposed offer',offer],['Back · CV',cv]],[...this.queryTool(card),...this.links(again,['work'])])}
     const offer=()=>{effect('paper');say('Proposed job offer',original,[['Add candidate details to HR file',()=>{this.f.profile=true;this.advance('T03-A')},'T03-A'],['Back · Residence card',card]])}
     cv();break
    }
@@ -1233,13 +1341,13 @@ class Office extends Phaser.Scene{
     ]);const doc=document.createElement('div');doc.className='job-offer-paper';doc.innerHTML='<small>FINANCE · INTERNAL DRAFT</small><h2>Compensation proposal</h2><p>Alex Sharma · Software Engineer</p><dl><div><dt>Gross monthly base</dt><dd>€4,400</dd></div><div><dt>Holiday allowance (8%)</dt><dd>€352</dd></div><div><dt>Monthly equivalent</dt><dd>€4,752</dd></div></dl>';$('header span').append(doc);break
    case 'CH01-05':{
     const ask=(id,label)=>{
-     const p=PAY[id],escalation=id==='T06-B'
-     return d(id,label,{to:escalation?'Leadership':null,title:'Discuss salary with Sophie',subject:'Budget review · Alex Sharma',body:'The original €4,400 base is €123 below the 2027 HSM threshold. '+(escalation?'This needs leadership approval. ':'')+'Could you approve '+split(p)+'? Please check market rate and our internal band.',
-      reply:escalation?'Finance escalated the proposal. Leadership confirms the fictional revised budget after the market and internal salary band check. Approved: '+split(p)+'.':'I checked the role against the market and our pay band. I approve '+split(p)+'.',
-      by:escalation?'Leadership · approval':'Sophie · approval',law:'BuWav 2022 art. 2.1: Compare base pay. Internal budget approval is separate.',patch:{pay:id,salaryApproved:id,market:true,band:true,plan:null,late:false,escalated:false},button:'Discuss relocation budget'})
+     const p=PAY[id]
+     return d(id,label,{title:'Discuss salary with Sophie',subject:'Budget review · Alex Sharma',body:'The original €4,400 base is €123 below the 2027 HSM threshold. Could you approve '+split(p)+'? Please check market rate and our internal band.',
+      reply:'I checked the role against the market and our pay band. I approve '+split(p)+'.',
+      by:'Sophie · approval',law:'BuWav 2022 art. 2.1: Compare base pay. Internal budget approval is separate.',patch:{pay:id,salaryApproved:id,market:true,band:true,plan:null,late:false,escalated:false},button:'Discuss relocation budget'})
     }
-    say('Sophie · Finance',line+' We need to settle the salary within the legal requirements and our budget.',[
-     ask('T06-A','Request €4,600 base'),ask('T06-B','Negotiate €4,800 base'),
+    say('Sophie · Finance',f.dob==='salary'?'Good, the date is clear now. Which amount do we put in the offer?':line,[
+     ask('T06-A','Request €4,600 base'),['Request €6,168 base',()=>this.ageTalk(),'T06-B'],
      d('T06-C','Keep €4,400 and hold the offer',{body:'Keep the original base and pause the offer.',by:'Sophie',reply:'The offer is on hold. We cannot proceed on this HSM route at that salary.',law:'The proposed base is €123 below the 2027 criterion. Holding the offer is appropriate until a compliant budget is approved.',patch:{salaryApproved:null,pay:null,market:false,plan:null,pause:'Budget unresolved. The offer is on hold.'},button:'Review next steps'})
     ]);this.offerChoices([['',null,'T06-A'],['',null,'T06-B'],['',null,'T06-C']]);break
    }
@@ -1253,14 +1361,15 @@ class Office extends Phaser.Scene{
     ]);break
    }
    case 'CH01-06':{
-    say('Application plan','Alex is 27, so the 2027 under-30 salary criterion of €4,523 applies. The Dutch HSM application is planned for Chapter Two. No work in the Netherlands may start until the permit is granted.',[
+    if(!f.dob)return this.draftReturned()
+    say('Application plan','Alex’s date of birth is confirmed: 22 January 1999. He is 27, so the 2027 under-30 salary criterion of €4,523 applies. The Dutch HSM application is planned for Chapter Two. No work in the Netherlands may start until the permit is granted.',[
      d('T08-A','Plan first HSM application and conditional start',{body:'Record the filing plan and keep the start conditional until the Dutch HSM permit is granted.',reply:'The plan is recorded. Actual filing and authorisation remain pending.',law:'IND: signing an offer does not establish work authorisation.',patch:{plan:'T08-A',conditional:true},button:'Discuss tax expectations'}),
      d('T08-B','Confirm an immediate unconditional start',{body:'Tell the manager Alex can start immediately.',reply:'Daniel must hold the start. Dutch authorisation is not confirmed.',law:'Wav art. 2: verify authorisation before productive work starts.',patch:{plan:null,conditional:false,route:false},button:'Correct start plan'})
     ]);break
    }
    case 'CH01-07':{
-    const tax='Expat scheme (formerly the 30% ruling): part of the salary is paid tax-free to cover the costs of moving here.\nFrom 2027: maximum 27%, not 30%, and a higher salary norm.\nConditions: recruited from abroad, lived more than 150 km from the Dutch border for 16 of the last 24 months, salary meets the norm.\nEmployer and employee apply together to the Belastingdienst within 4 months of the first workday.\nIt is a tax benefit, not a condition for the work permit.\nNever promise net pay before the Belastingdienst decides.'
-    const explain='Thank you for checking before you sign a lease. The 30% ruling, now called the expat scheme, is not part of your offer, so please don’t count on it yet.\n\n• From 2027 the maximum is 27%, not 30%.\n• It is a tax facility. It is separate from your Dutch work permit and does not affect it.\n• You may qualify: you were recruited from abroad and lived more than 150 km from the Dutch border. Your salary must also meet the 2027 salary norm.\n• We apply together with you to the Belastingdienst within 4 months of your first working day. They decide within about 8 weeks, and the ruling lasts up to 5 years.\n\nPlease base your budget on your gross salary without the ruling. We will check your eligibility once your start date is confirmed.'
+    const tax='Expat scheme (formerly the 30% ruling): part of the salary is paid tax-free to cover the costs of moving here.\nFrom 2027: maximum 27%, not 30%, and a higher salary norm.\nConditions: recruited from abroad, lived more than 150 km from the Dutch border for more than 16 of the 24 months before the first Dutch workday, salary meets the norm.\n2027 salary norm: more than €53,887 a year, or more than €40,961 if under 30 with a qualifying master’s degree. The tax-free part does not count towards it.\nEmployer and employee apply together to the Belastingdienst within 4 months of the first workday.\nIt is a tax benefit, not a condition for the work permit.\nNever promise net pay before the Belastingdienst decides.'
+    const explain='Thank you for checking before you sign a lease. The 30% ruling, now called the expat scheme, is not part of your offer, so please don’t count on it yet.\n\n• From 2027 the maximum is 27%, not 30%.\n• It is a tax facility. It is separate from your Dutch work permit and does not affect it.\n• You may qualify: you were recruited from abroad and lived more than 150 km from the Dutch border. Your salary must also meet the 2027 norm: more than €53,887 a year, not counting the tax-free part. If you are under 30 with a qualifying master’s degree, it is €40,961.\n• We apply together with you to the Belastingdienst within 4 months of your first working day. They decide within about 8 weeks, and the ruling lasts up to 5 years.\n\nPlease base your budget on your gross salary without the ruling. We will check your eligibility once your start date is confirmed.'
     const ask='Hi,\n\nDaniel mentioned the 30% ruling in our interview. I have already worked out my net salary with it and started looking at apartments in Amsterdam.\n\nCan you confirm I will get the 30%? And do I need it for my work permit?\n\nThanks,\nAlex'
     say('Inbox · Email from Alex Sharma',f.misled?'Subject · Re: The 30% ruling\n\nHi,\n\nPayroll says the rules changed in 2027 and nothing is guaranteed. I was relying on your 30% for my rent. What can I actually count on?\n\nAlex':'Subject · The 30% ruling: can I count on it?\n\n'+ask,[
      d('T09-A','Explain how the ruling works, without promising it',{to:'Alex',subject:'Re: The 30% ruling',body:(f.misled?'I need to correct my earlier message. ':'')+explain,reply:'Alex: Thanks, that’s really clear. I’ll budget on my gross salary and send you my address history from the last two years so you can check the 150 km condition.',law:tax,patch:{tax:'T09-A',misled:false},button:'Continue'}),
@@ -1271,18 +1380,18 @@ class Office extends Phaser.Scene{
    case 'CH01-08':{
     // Relocation support is already approved: informational hand-off, not a decision.
     if(f.concerns){
-     return this.panel('Sophie · Housing request','Alex asked to prioritise temporary housing. Finance approves using the existing €2,000 budget for housing first, without increasing the amount.',[['Record housing approval',()=>{Object.assign(f,{relocation:2000,relocationDecision:'housing',concerns:false,reviewed:false,offerSent:false});this.id='CH01-09';this.task();this.page()}]],this.links(again))
+     return this.panel('Sophie · Housing request','Alex asked to prioritise temporary housing. Finance approves using the existing €2,000 budget for housing first, without increasing the amount.',[['Record housing approval',()=>{Object.assign(f,{relocation:2000,relocationDecision:'housing',concerns:false,reviewed:false,offerSent:false});this.id='CH01-09';this.task();this.leave()}]],this.links(again))
     }
     this.panel('Sophie · Finance confirmation',
      'Finance has confirmed the existing €2,000 relocation allowance for Alex. No additional budget decision is required in this chapter. HR will record the approved amount and coordinate practical arrangements separately.',
-     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:'moving',concerns:false});this.id='CH01-03C';this.task();this.leave()}]],
+     [['Continue to HR',()=>{Object.assign(this.f,{relocation:2000,relocationDecision:f.relocationDecision||'moving',concerns:false});this.id='CH01-03C';this.task();this.leave()}]],
      this.links(()=>this.page()));
     break
    }
    case 'CH01-09':{
     if(!audit(f).clear)return reopen()
     say('HR Desk · Final offer review',summary(f),[
-     d('T11-A','Request final sign-off from Daniel',{direct:true,to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+(f.pay==='T06-B'?'The higher package is cleared. ':'The applicable salary requirement is covered. ')+'I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare the offer for Alex'}),
+     d('T11-A','Request final sign-off from Daniel',{direct:true,to:'Daniel',subject:'Alex Sharma · Final offer approval',body:'Present '+termsText(f.contract)+' and '+split(PAY[f.pay])+'. Include the filing plan, conditional start, tax wording and €2,000 for '+moveText(f)+'.',by:'Daniel',reply:(f.contract==='T04-C'?'I’ll use an initial review, not probation. ':'The written trial works for my team. ')+'The applicable salary requirement is covered. I approve the offer. Please send it to Alex.',patch:{reviewed:true},button:'Prepare the offer for Alex'}),
      ['Reopen a check',reopen]
     ]);break
    }
@@ -1308,14 +1417,14 @@ class Office extends Phaser.Scene{
       f.mail.push({to:'Alex',subject:'Software Engineer · offer',body:email,response:'Received for review.',id:'offer'})
       f.log.push({id:'offer',label:'Send the approved offer',result:'Correct',scene:s,reply:'Alex received the offer.'})
       f.offerSent=true;effect('paper');this.page()
-     }],['Back',again]],[['Legal Advisor',()=>this.advisor(show)]])
+     }],['Back to the final review',()=>{f.reviewed=false;this.id='CH01-09';this.task();this.page()}]],[['Legal Advisor',()=>this.advisor(show)]])
     }
     show();break
    }
    case 'CH01-12':
     say('HR Desk · Offer on hold',f.pause,[
      ...(!f.concerns?[d('T14-A','Reopen salary budget',{to:'Sophie',subject:'Reopen the offer budget',body:'Please reopen the budget review for Alex. No offer is signed.',reply:'Let’s review the salary request together.',patch:{salaryApproved:null,market:false,plan:null,escalated:true}})]:[]),
-     d('T14-B','Discuss housing with Finance',{body:'Ask Sophie to revisit relocation. Any salary issue will remain open.',by:'Sophie',reply:'I’ll review moving costs separately from pay.',patch:{relocation:null,concerns:true}}),
+     ...(f.concerns?[d('T14-B','Discuss housing with Finance',{body:'Ask Sophie to revisit relocation. Any salary issue will remain open.',by:'Sophie',reply:'I’ll review moving costs separately from pay.',patch:{relocation:null,concerns:true}})]:[]),
      d('T14-C','Pause recruitment',{body:'Keep the file unsigned and pause recruitment for now.',reply:'The vacancy stays open. No start has been authorised.',patch:{pause:'The offer is paused. Resume negotiations when ready.'},then:()=>{f.history.push('T14-C');this.review()}})
     ],[['Files',()=>this.library(again)]]);break
    case 'CH01-11':
@@ -1324,7 +1433,7 @@ class Office extends Phaser.Scene{
     this.review();break
    case 'CH02-01':
     this.finished=true
-    this.panel('Next chapter: Relocation','Chapter 02 — Relocation is coming soon. Alex’s next steps include the Dutch HSM application, work authorisation, relocation and the expat scheme eligibility review. Want more? If there is enough interest, Season 2 could explore deeper Dutch employment law cases with more complex decisions and consequences.',[['Case Review',()=>this.review()],['Play again',()=>this.fade(()=>this.reset())]])
+    this.panel('Next chapter: Relocation','Chapter 02 — Relocation is coming soon. Alex’s next steps include the Dutch HSM application, work authorisation, relocation and the expat scheme eligibility review. Want more? If there is enough interest, Season 2 could explore deeper Dutch employment law cases with more complex decisions and consequences.',[['Case Review',()=>this.review()],['Play again',()=>this.confirmReset(()=>this.page())]])
   }
  }
  review(){
@@ -1361,7 +1470,7 @@ class Office extends Phaser.Scene{
   this.panel('Case Review · Job Offer',lines,[
    ...(f.log.length?[['Decision history',()=>log(0)]]:[]),
    f.signed?['Chapter 02 · Coming soon',()=>this.panel('Chapter 02 · Coming soon','Relocation is planned for a future update. Chapter 01 is complete.',[['Back to chapter results',()=>this.review()]])]:['Resume talks',()=>this.page()]
-  ],[['Emails & files',()=>this.library(back)],['Play again',()=>this.fade(()=>this.reset())]])
+  ],[['Emails & files',()=>this.library(back)],['Play again',()=>this.confirmReset(back)]])
   // Chapter completion dashboard: visible progress, not a long plain-text report.
   const body=$('header span');body.replaceChildren();
   const dashboard=document.createElement('div');dashboard.className='chapter-dashboard';
@@ -1395,7 +1504,7 @@ class Office extends Phaser.Scene{
     const label=document.createElement('p');
     const action=document.createElement('span');action.textContent=(resolved||last).label;
     const status=document.createElement('small');
-    status.textContent=resolved?'Correct on attempt '+(attempts.indexOf(resolved)+1):last.result==='Incorrect'?'Needs correction · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):last.result==='Risk'?'Risk to review · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):'Follow-up needed · '+attempts.length+' attempt'+(attempts.length===1?'':'s');
+    status.textContent=resolved?'Correct on attempt '+(attempts.findIndex(x=>x.result==='Correct'||x.result==='Approved after review')+1):last.result==='Incorrect'?'Needs correction · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):last.result==='Risk'?'Risk to review · '+attempts.length+' attempt'+(attempts.length===1?'':'s'):'Follow-up needed · '+attempts.length+' attempt'+(attempts.length===1?'':'s');
     label.append(action,status);row.append(label);
    }
    results.append(row);
@@ -1403,6 +1512,8 @@ class Office extends Phaser.Scene{
   if(f.offerSent){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Candidate communication';const info=document.createElement('p');info.textContent='Offer sent to Alex';row.append(title,info);results.append(row)}
   const berlin=f.log.find(e=>e.id.startsWith('BERLIN-'));
    if(berlin){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Berlin remote-work request';const detail=document.createElement('p');detail.textContent=berlin.label+' · '+berlin.result;row.append(title,detail);results.append(row)}
+   const dob=f.log.filter(e=>e.id.startsWith('DOB-'));
+   if(f.dob){const row=document.createElement('div');row.className='simple-decision-row';const title=document.createElement('strong');title.textContent='Alex’s date of birth';const detail=document.createElement('p');detail.textContent=(f.dob==='early'?'You spotted the mismatch in the documents':f.dob==='salary'?'Sophie spotted the mismatch when you asked for €6,168':'The mismatch surfaced when the draft application came back')+' · '+dob[dob.length-1].result;row.append(title,detail);results.append(row)}
    dashboard.append(results);
   if(f.signed){
    const guide=document.createElement('details');guide.className='progress-learning law-guide';
@@ -1413,14 +1524,14 @@ class Office extends Phaser.Scene{
     ['Minimum paid leave','For a full year working 40 hours a week, the legal minimum is 20 paid days.','leave'],
     ['Salary for international hires','Highly skilled migrant salary requirements depend on the applicable category. Holiday allowance does not count towards the threshold.','pay'],
     ['Permission to work in the Netherlands','A German residence permit does not automatically allow Alex to work in the Netherlands. Dutch work authorisation must be checked before work starts.','work'],
-    ['Age and the HSM application','Alex is 27, so the 2027 under-30 salary criterion (€4,523) applies. Age on the filing date decides the category.','age'],
+    ['Age and the HSM application','Alex is 27, so the 2027 under-30 salary criterion (€4,523) applies. Age on the filing date decides the category, so check the date of birth against an official document.','age'],
     ['Tax relief for employees recruited abroad','The expat scheme has eligibility conditions. Never promise a specific tax benefit before it is checked.','tax']
    ];
    for(const [name,explain,key] of lessons){
     const item=document.createElement('div');item.className='law-guide-item';
     const title=document.createElement('strong');title.textContent=name;
     const desc=document.createElement('p');desc.textContent=explain;
-    const link=document.createElement('a');link.href=laws[key][3];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read the official legal rule ↗';
+    const link=document.createElement('a');link.href=key==='pay'||key==='age'?gazette:laws[key][3];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read the official legal rule ↗';
     item.append(title,desc,link);guide.append(item);
    }
    dashboard.append(guide);

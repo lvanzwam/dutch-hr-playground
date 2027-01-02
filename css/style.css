@@ -5,7 +5,7 @@ main{width:100%;height:100vh;height:100dvh;overflow:hidden;position:relative;use
 #world,canvas,#curtain,article{position:absolute;inset:0;width:100%;height:100%}
 button{color:inherit;font:inherit;cursor:pointer;transition:filter .2s,transform .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #ffdc8d}
-@media(hover:hover){button:hover{filter:brightness(1.13);transform:translateY(-2px)}}
+@media(hover:hover){button:hover{filter:brightness(1.13)}}
 button:active{transform:translateY(1px)}
 [hidden]{display:none!important}
 #curtain{background:#211c15;transition:opacity .38s;pointer-events:none}
@@ -66,6 +66,7 @@ aside{font-size:14px}aside em{display:none}
 }
 #tools{z-index:2}
 #curtain{z-index:3}
+#restart{display:block;margin:4px auto -10px;min-height:44px;padding:0 18px;border:0;background:none;color:#ffdc95;font-size:14px;font-weight:550;text-decoration:underline;text-underline-offset:3px}
 #advance{background:#ffdfab;border:1px solid #fff1d2;color:#2d2b20;padding:0 21px;min-height:43px;font-weight:640;font-size:14px;border-radius:24px;box-shadow:0 3px 12px #1114}
 nav button,footer button{font-weight:540}
 header b{font-weight:650}
@@ -156,6 +157,8 @@ section.centered header span{font-size:clamp(14px,2vh,17px)}
 section.centered footer{display:grid;grid-template-columns:1fr;flex:none}
 section.centered footer button{width:100%;max-width:none;min-height:44px;text-align:left;padding:10px 13px}
 section.centered #links{flex:none}
+/* Proposal cards are tall: scroll the whole panel so the offer and question above them never collapse */
+section.centered:has(footer.offer-select) header{flex:none;overflow:visible}
 #modal-progress{color:#655844;font-size:12px;font-weight:650;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid #d5bd98}
 section.feedback-good{border:3px solid #528461}section.feedback-good header b{color:#376647}
 section.feedback-risk{border:3px solid #b98a38}section.feedback-risk header b{color:#895e16}
@@ -305,6 +308,7 @@ section.feedback-risk header b::before{content:'!';margin-right:10px;display:inl
 .simple-decision-results{display:grid;gap:12px}
 .simple-decision-results h3{margin:4px 0 0;color:#315b43;font-size:19px}
 .simple-decision-row{padding:12px;border:1px solid #d6bd91;border-radius:12px;background:#fffaf0}
+section.review header span .simple-decision-row{padding:12px}
 .simple-decision-row>strong{display:block;color:#315b43;font-size:15px;margin-bottom:6px}
 .simple-decision-row p{margin:8px 0 0;font-size:14px;line-height:1.45}
 .simple-decision-row small{display:block;color:#795b3b;font-size:12px;margin-top:3px;font-weight:650}
@@ -379,3 +383,14 @@ section header span .sent-note{display:block;margin-top:8px;font-size:12px;color
 .why-box li,.why-box li:first-child{display:block;position:relative;padding-left:16px;color:inherit;font-weight:400}
 .why-box li:before,.why-box li+li:before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#c08a4a}
 .why-box li:first-child{font-weight:600}
+
+/* Reasons on the salary proposals, and the two dates of birth */
+.proposal-why{margin:8px 0 0;padding-top:7px;border-top:1px dashed #d8c8ae;font-size:.9em;line-height:1.4;font-weight:500;color:#6b4322;white-space:normal}
+footer.offer-select button.proposal-card:disabled{opacity:.6;cursor:not-allowed}
+.age-docs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;white-space:normal}
+.age-docs>div{display:grid;gap:3px;justify-items:start;background:#fffefa;border:1px solid #d5ccbd;border-radius:10px;padding:11px 13px}
+.age-docs>.age-card{background:linear-gradient(130deg,#d7e5df,#f3edda 48%,#dce4e8);border-color:#93a6a1}
+.age-docs small{font-size:12px;color:#56635c;letter-spacing:0;text-transform:none}.age-docs span{font-size:13px;color:#56635c}
+.age-docs mark{background:#ffd257;color:#332313;font-weight:700;border-radius:5px;padding:2px 7px;box-shadow:0 0 0 2px #c9771b}
+section[data-scene="CH01-05"] header{flex:none}
+.age-docs mark{white-space:nowrap;font-size:14px}
