@@ -6,7 +6,7 @@ A short browser game for HR professionals. In Chapter 1, *The Job Offer*, you hi
 
 ## Play
 
-Open `index.html` in a browser, or play online (GitHub Pages link goes here once enabled).
+Open `index.html` in a browser, or play online at <https://lvanzwam.github.io/dutch-hr-playground/>.
 
 To run locally with a small web server:
 
@@ -18,9 +18,9 @@ Then open http://localhost:8000.
 
 ## Verification
 
-Run `node tests/check.mjs` (Node.js 18+) to check JavaScript syntax, core decision rules and local asset presence. Full browser and mobile playthroughs are still required. See [REVIEW.md](REVIEW.md) for audit findings and official sources.
+Run `node tests/check.mjs` (Node.js 18+) to check JavaScript syntax, core decision rules, saved-progress handling and local asset presence. Full browser and mobile playthroughs are still required. See [REVIEW.md](REVIEW.md) for audit findings and official sources.
 
-Chapter 01 is playable. Later chapters are planned; progress is currently held in memory.
+Chapter 01 is playable. Later chapters are planned. Progress is saved in the browser you play in, so it survives a page refresh but does not follow you to another browser or device.
 
 ## Disclaimer
 
